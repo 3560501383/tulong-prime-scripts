@@ -1,4 +1,4 @@
-// 龙族远程正文 story-window.js 2.1.0
+// 龙族远程正文 story-window.js 2.2.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 /* 龙族剧情窗口 2.0.0（自动生成，请勿直接手改成品） */
 /* 龙族Prime 2.0.0 · 全局共用契约词典与轻量运行时基元（单源真值）

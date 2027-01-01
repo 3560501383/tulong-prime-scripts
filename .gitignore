@@ -1,0 +1,22 @@
+# Strict security deny-list (prevent accidental secret/privacy leaks)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*secret*
+*token*
+*credential*
+*password*
+*settings*
+*.jsonl
+*.zip
+*.tar
+*.gz
+*.7z
+*.txt
+*.bak
+*.log
+node_modules/
+.DS_Store
+Thumbs.db

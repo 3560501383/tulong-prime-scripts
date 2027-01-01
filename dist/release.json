@@ -1,0 +1,245 @@
+{
+  "cardName": "屠龙Prime",
+  "repo": "3560501383/tulong-prime-scripts",
+  "branch": "main",
+  "major": 2,
+  "version": "2.0.0",
+  "cdns": [
+    "https://testingcf.jsdelivr.net/gh/",
+    "https://cdn.jsdelivr.net/gh/",
+    "https://fastly.jsdelivr.net/gh/"
+  ],
+  "channels": [
+    "https://testingcf.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json",
+    "https://cdn.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json",
+    "https://fastly.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json",
+    "https://raw.githubusercontent.com/3560501383/tulong-prime-scripts/main/channels.json"
+  ],
+  "wait": 4000,
+  "headWait": 15000,
+  "loaderTemplate": "// 龙族Prime 远程脚本加载器（2.0.0 · 优选最快 CDN + IndexedDB 离线校验缓存）。\n// 卡里只放这一小段外壳，脚本正文放在 GitHub 仓库 dist/ 下，经 jsDelivr / GitHub Raw 下载并缓存至 IndexedDB 后在本 iframe 内以 ES 模块运行。\n// 卡里写死保底版本；同一大版本出了修 bug 的小版本，刷新页面自动生效，无需重导角色卡。\n// 正文自行负责清理（pagehide）。本段由 变量系统/源码/远程/远程.py 生成，请勿手工修改。\nconst LZ_REMOTE = \"__LZ_REMOTE_CFG__\";\nconst LZ_REMOTE_RESOLVER = \"__LZ_RESOLVER__\";\n\nawait (async (cfg) => {\n  const W = window.parent || window;\n  const R = W.__LZ_REMOTE_V1__ || (W.__LZ_REMOTE_V1__ = new W.Function(LZ_REMOTE_RESOLVER)());\n  const ver = await R.version(cfg);\n  const head = '// 龙族远程正文 ' + cfg.file + ' ' + ver + '\\n';\n  const tail = '\\n// 龙族远程正文结束\\n';\n  const cacheKey = cfg.repo + '@' + ver + ':' + cfg.file;\n\n  function h53(str) {\n    const s = String(str);\n    let h1 = 0xdeadbeef;\n    let h2 = 0x41c6ce57;\n    for (let i = 0; i < s.length; i += 1) {\n      const ch = s.charCodeAt(i);\n      h1 = Math.imul(h1 ^ ch, 2654435761);\n      h2 = Math.imul(h2 ^ ch, 1597334677);\n    }\n    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);\n    h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);\n    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);\n    h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);\n    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');\n  }\n\n  function openScriptDb() {\n    return new Promise((resolve) => {\n      try {\n        if (!W.indexedDB) { resolve(null); return; }\n        const req = W.indexedDB.open('lz-remote-scripts-v2', 1);\n        req.onupgradeneeded = () => {\n          if (!req.result.objectStoreNames.contains('scripts')) {\n            req.result.createObjectStore('scripts', { keyPath: 'key' });\n          }\n        };\n        req.onsuccess = () => resolve(req.result);\n        req.onerror = () => resolve(null);\n        req.onblocked = () => resolve(null);\n      } catch (_) {\n        resolve(null);\n      }\n    });\n  }\n\n  async function readCache() {\n    const db = await openScriptDb();\n    if (!db) return null;\n    return new Promise((resolve) => {\n      try {\n        const req = db.transaction('scripts', 'readonly').objectStore('scripts').get(cacheKey);\n        req.onsuccess = () => {\n          const rec = req.result;\n          if (\n            rec &&\n            typeof rec.text === 'string' &&\n            rec.text.startsWith(head) &&\n            rec.text.endsWith(tail) &&\n            (!rec.h53 || h53(rec.text) === rec.h53) &&\n            (!cfg.h53 || h53(rec.text.slice(head.length, -tail.length)) === cfg.h53)\n          ) {\n            resolve(rec.text);\n          } else {\n            resolve(null);\n          }\n        };\n        req.onerror = () => resolve(null);\n      } catch (_) {\n        resolve(null);\n      }\n    });\n  }\n\n  async function writeCache(text) {\n    const db = await openScriptDb();\n    if (!db) return;\n    await new Promise((resolve) => {\n      try {\n        const tx = db.transaction('scripts', 'readwrite');\n        tx.objectStore('scripts').put({ key: cacheKey, text, h53: h53(text), at: Date.now() });\n        tx.oncomplete = () => resolve();\n        tx.onerror = () => resolve();\n      } catch (_) {\n        resolve();\n      }\n    });\n  }\n\n  async function runModule(text, sourceLabel) {\n    const blob = URL.createObjectURL(new Blob([text, '//# sourceURL=' + sourceLabel + '\\n'], { type: 'text/javascript' }));\n    try {\n      await import(blob);\n    } finally {\n      URL.revokeObjectURL(blob);\n    }\n  }\n\n  // 1. 优先命中 IndexedDB 已校验缓存（二次秒开 + 离线可用）\n  const cachedText = await readCache();\n  if (cachedText) {\n    await runModule(cachedText, 'idb://' + cacheKey);\n    R.note(cfg.name, { version: ver, url: 'idb://' + cacheKey, cached: true, at: Date.now() });\n    console.info('[龙族远程] ' + cfg.name + ' ' + ver + ' ← IndexedDB 缓存');\n    return;\n  }\n\n  async function getText(url) {\n    const ac = new AbortController();\n    const t = setTimeout(() => ac.abort(), cfg.headWait || 15000);\n    let r;\n    try {\n      r = await fetch(url, { signal: ac.signal });\n    } finally {\n      clearTimeout(t);\n    }\n    if (!r.ok) throw new Error('HTTP ' + r.status);\n    const text = await r.text();\n    if (!text.startsWith(head) || !text.endsWith(tail)) throw new Error('内容不完整或首尾校验标记不符');\n    if (cfg.h53 && h53(text.slice(head.length, -tail.length)) !== cfg.h53) throw new Error('正文 h53 校验不符');\n    return text;\n  }\n\n  const baseCdns = Array.isArray(cfg.cdns) ? cfg.cdns : [];\n  const orderedCdns = typeof R.orderCdns === 'function' ? R.orderCdns(baseCdns) : baseCdns;\n  const urls = orderedCdns.map((cdn) => cdn + cfg.repo + '@' + ver + '/dist/' + cfg.file);\n  if (baseCdns.some((c) => String(c).includes('jsdelivr.net'))) {\n    urls.push('https://raw.githubusercontent.com/' + cfg.repo + '/' + ver + '/dist/' + cfg.file);\n  }\n  if (typeof R.preferredCdn === 'function' && R.preferredCdn() === 'https://raw.githubusercontent.com/' && urls.length > 1) {\n    const rawUrl = urls.pop();\n    urls.unshift(rawUrl);\n  }\n\n  const errors = [];\n  for (const url of urls) {\n    let text;\n    try {\n      text = await getText(url);\n    } catch (e) {\n      errors.push(url.replace(/^https?:\\/\\//, '').split('/')[0] + '：' + (e && e.name === 'AbortError' ? '超时' : (e && e.message) || e));\n      continue;\n    }\n    if (typeof R.recordCdn === 'function') R.recordCdn(url);\n    writeCache(text).catch(() => {});\n    await runModule(text, url);\n    R.note(cfg.name, { version: ver, url, cached: false, at: Date.now() });\n    console.info('[龙族远程] ' + cfg.name + ' ' + ver + ' ← ' + url);\n    return;\n  }\n  R.note(cfg.name, { version: ver, error: errors.join('；'), at: Date.now() });\n  const msg = '龙族Prime 脚本「' + cfg.name + '」远程下载失败（' + ver + '）：' + errors.join('；');\n  console.error('[龙族远程] ' + msg);\n  if (R.shouldToast() && typeof toastr !== 'undefined') {\n    toastr.error('龙族Prime 部分远程脚本下载失败（CDN 连接异常）。请检查网络后刷新页面；详情见浏览器控制台。', '龙族Prime', { timeOut: 12000 });\n  }\n  throw new Error(msg);\n})(LZ_REMOTE);\n",
+  "resolverCode": "// 龙族Prime 远程脚本·版本解析器（2.0.0 · 主窗口单例 window.__LZ_REMOTE_V1__，所有远程脚本共用）。\n// 卡内加载器通过 new window.parent.Function(这段)() 在主窗口建出，避免切聊天拆卸 iframe 导致 Promise 悬空。\n// 版本规则：\n//   - 卡内写死保底版本 min（合卡那一刻的版本，GitHub tag 永久保留）；\n//   - 默认分支 channels.json 记录各大版本最新小版本（如 {\"2\": \"2.0.0\", \"latest\": \"2.0.0\"}）；\n//   - 本页首次解析版本时：若 localStorage 记过同大版本则立即零等待返回，同时后台刷新渠道供下次生效；未记过则并发询问全部渠道镜像（最多等 wait 毫秒）；\n//   - 永远不低于 min；同一页面内所有脚本共享同一份 memo 版本，并记录实测最快获胜 CDN（preferredCdn / orderCdns）供加载器、世界书与热更新复用。\nconst memo = new Map();\nconst loaded = Object.create(null);\nconst CDN_LS_KEY = 'lz-remote:best-cdn';\nlet lastToast = 0;\n\nconst isSemver = (v) => typeof v === 'string' && /^\\d+\\.\\d+\\.\\d+$/.test(v);\nconst valid = (v, major, allowCross = false) =>\n  isSemver(v) && (allowCross || major === 'auto' || Number(v.split('.')[0]) === Number(major));\nconst cmp = (a, b) => {\n  const x = a.split('.').map(Number);\n  const y = b.split('.').map(Number);\n  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];\n};\nconst atLeast = (min, v) => (v && cmp(v, min) > 0 ? v : min);\nconst store = (() => {\n  try {\n    return window.localStorage;\n  } catch (_) {\n    return null;\n  }\n})();\nconst read = (k) => {\n  try {\n    return store ? store.getItem(k) : null;\n  } catch (_) {\n    return null;\n  }\n};\nconst write = (k, v) => {\n  try {\n    if (store) store.setItem(k, v);\n  } catch (_) {\n    /* 隐私模式或存储满时跳过 */\n  }\n};\n\nlet bestCdn = read(CDN_LS_KEY) || '';\n\nfunction extractCdnPrefix(url) {\n  const s = String(url || '');\n  const m = s.match(/^(https:\\/\\/[^/]+\\/gh\\/)/i);\n  if (m) return m[1];\n  if (s.startsWith('https://raw.githubusercontent.com/')) return 'https://raw.githubusercontent.com/';\n  return '';\n}\n\nfunction recordCdn(urlOrPrefix) {\n  const p = extractCdnPrefix(urlOrPrefix) || (typeof urlOrPrefix === 'string' && urlOrPrefix.startsWith('https://') ? urlOrPrefix : '');\n  if (!p) return;\n  bestCdn = p;\n  write(CDN_LS_KEY, p);\n}\n\nfunction orderCdns(cdns) {\n  const list = Array.isArray(cdns) ? cdns.filter(Boolean) : [];\n  if (!bestCdn || !list.includes(bestCdn)) return list.slice();\n  return [bestCdn, ...list.filter((c) => c !== bestCdn)];\n}\n\nasync function fetchJson(url, ms) {\n  const ac = new AbortController();\n  const t = setTimeout(() => ac.abort(), ms);\n  try {\n    const r = await fetch(url, { cache: 'no-cache', signal: ac.signal });\n    if (!r.ok) throw new Error('HTTP ' + r.status);\n    return await r.json();\n  } finally {\n    clearTimeout(t);\n  }\n}\n\nfunction ask(cfg) {\n  const wait = cfg.wait || 4000;\n  const list = Array.isArray(cfg.channels) ? cfg.channels : [];\n  return new Promise((resolve) => {\n    let best = null;\n    let firstWinnerRecorded = false;\n    let left = list.length;\n    let grace = null;\n    let over = false;\n    const done = () => {\n      if (over) return;\n      over = true;\n      clearTimeout(hard);\n      clearTimeout(grace);\n      resolve(best);\n    };\n    const hard = setTimeout(done, wait);\n    if (!left) done();\n    for (const url of list) {\n      fetchJson(url, wait)\n        .then((j) => {\n          if (!j || typeof j !== 'object') return;\n          if (!firstWinnerRecorded) {\n            firstWinnerRecorded = true;\n            recordCdn(url);\n          }\n          const autoMap = j.auto && typeof j.auto === 'object' ? j.auto : null;\n          let v = null;\n          let allowCross = false;\n          if (cfg.major === 'auto') {\n            v = j.latest;\n            allowCross = true;\n          } else if (autoMap && isSemver(autoMap[String(cfg.major)])) {\n            v = autoMap[String(cfg.major)];\n            allowCross = Number(v.split('.')[0]) >= Number(cfg.major);\n          } else {\n            v = j[String(cfg.major)];\n          }\n          if (!valid(v, cfg.major, allowCross)) return;\n          best = best && cmp(best, v) >= 0 ? best : v;\n          if (!grace) grace = setTimeout(done, 300);\n        })\n        .catch(() => {})\n        .finally(() => {\n          left -= 1;\n          if (!left) done();\n        });\n    }\n  });\n}\n\nfunction pick(cfg) {\n  const key = cfg.repo + '@' + cfg.major;\n  if (memo.has(key)) return memo.get(key);\n  const lsKey = 'lz-remote:' + key;\n  const saved = read(lsKey);\n  const fresh = ask(cfg).then((v) => {\n    if (v) write(lsKey, v);\n    return v;\n  });\n  const okSaved = isSemver(saved) && (cfg.major === 'auto' || Number(saved.split('.')[0]) >= Number(cfg.major));\n  const p = okSaved ? Promise.resolve(saved) : fresh;\n  memo.set(key, p);\n  return p;\n}\n\nreturn {\n  async version(cfg) {\n    return atLeast(cfg.min, await pick(cfg));\n  },\n  remember(repo, major, ver) {\n    if (!repo || major == null || !valid(ver, major, major === 'auto')) return;\n    const key = repo + '@' + major;\n    write('lz-remote:' + key, ver);\n    memo.set(key, Promise.resolve(ver));\n  },\n  preferredCdn() {\n    return bestCdn || '';\n  },\n  recordCdn,\n  orderCdns,\n  note(name, info) {\n    loaded[name] = info;\n  },\n  shouldToast() {\n    const now = Date.now();\n    if (now - lastToast < 15000) return false;\n    lastToast = now;\n    return true;\n  },\n  loaded,\n};\n",
+  "scripts": [
+    {
+      "name": "屠龙楼层",
+      "file": "floor.js",
+      "enabled": true,
+      "h53": "0fad61fb28d6ce",
+      "bytes": 586582
+    },
+    {
+      "name": "屠龙ZOD",
+      "file": "zod.js",
+      "enabled": true,
+      "h53": "1c3698dd2c087f",
+      "bytes": 732773
+    },
+    {
+      "name": "屠龙剧情窗口",
+      "file": "story-window.js",
+      "enabled": true,
+      "h53": "0e849c84353d72",
+      "bytes": 372366
+    },
+    {
+      "name": "屠龙开局",
+      "file": "opening.js",
+      "enabled": true,
+      "h53": "0502a1e242136e",
+      "bytes": 1759247
+    },
+    {
+      "name": "屠龙创意工坊",
+      "file": "workshop.js",
+      "enabled": true,
+      "h53": "0a2af21327b912",
+      "bytes": 242346
+    },
+    {
+      "name": "屠龙状态栏",
+      "file": "status-bar.js",
+      "enabled": true,
+      "h53": "11ba5bbcc48d4d",
+      "bytes": 1141537
+    },
+    {
+      "name": "屠龙天机",
+      "file": "tianji.js",
+      "enabled": true,
+      "h53": "0f84518eb2e68a",
+      "bytes": 591611
+    },
+    {
+      "name": "屠龙核心·前尘回响",
+      "file": "core-qianchenhuixiang.js",
+      "enabled": true,
+      "h53": "1377f2b491f860",
+      "bytes": 37784
+    },
+    {
+      "name": "屠龙金手指·魔鬼交易厅",
+      "file": "gf-moguijiaoyiting.js",
+      "enabled": true,
+      "h53": "0680c35cd37f84",
+      "bytes": 31466
+    }
+  ],
+  "regexes": [
+    {
+      "id": "9a4c6e12-5d8f-42b1-8e37-1c0f9a6b3d84",
+      "scriptName": "龙族核心审查（隐藏）",
+      "findRegex": "/<(?:核心审查|战斗审查)>[\\s\\S]*?(?:<\\/(?:核心审查|战斗审查)>|(?=^[ \\t]*<content(?:\\s+[^>\\r\\n]*)?>)|(?![\\s\\S]))/gim",
+      "replaceString": "",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": true,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": null,
+      "maxDepth": null
+    },
+    {
+      "id": "c38e1a45-7b2d-4f19-9a64-2e5d8c0f1b73",
+      "scriptName": "龙族正文区（占位）",
+      "findRegex": "/^[ \\t]*<content(?:\\s+[^>\\r\\n]*)?>[ \\t]*(?:\\r?\\n)?((?:(?!^[ \\t]*<content(?:\\s+[^>\\r\\n]*)?>)[\\s\\S])*?)(?:<\\/content>[ \\t]*(?=\\r?\\n|$)|(?=^[ \\t]*<UpdateVariable(?:\\s+[^>\\r\\n]*)?>)|(?![\\s\\S]))/gim",
+      "replaceString": "<div data-lz-content=\"1\" class=\"lz-raw-fallback\">$1</div>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": false,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": null,
+      "maxDepth": null
+    },
+    {
+      "id": "7f2a9c18-3d6b-4e05-8c41-9b1e5d3a7f20",
+      "scriptName": "龙族正文区（更新块占位）",
+      "findRegex": "/^[ \\t]*<UpdateVariable(?:\\s+[^>\\r\\n]*)?>(?:(?!^[ \\t]*<UpdateVariable(?:\\s+[^>\\r\\n]*)?>)[\\s\\S])*?(?:<\\/UpdateVariable>|(?![\\s\\S]))/gim",
+      "replaceString": "<div data-lz-upd=\"1\"></div>",
+      "trimStrings": [],
+      "placement": [
+        2
+      ],
+      "disabled": false,
+      "markdownOnly": true,
+      "promptOnly": false,
+      "runOnEdit": true,
+      "substituteRegex": 0,
+      "minDepth": null,
+      "maxDepth": null
+    }
+  ],
+  "book": {
+    "名": "屠龙Prime",
+    "书版本": "9c52b0c1210c",
+    "标签": "2.0.0",
+    "条数": 551,
+    "字节": 5432786,
+    "manifestH53": "1caf3f26e0dfd3"
+  },
+  "openingMedia": {
+    "ready": true,
+    "repo": "1798547983tt/longzu-prime-scripts",
+    "branch": "main",
+    "ref": "main",
+    "prefix": "opening/videos/",
+    "totalBytes": 12264989,
+    "videos": [
+      {
+        "num": "00",
+        "key": "00_opening",
+        "name": "卡塞尔之门·总序画卷",
+        "file": "00_opening.mp4",
+        "bytes": 1040408,
+        "hash": "76fc919b44a0db63"
+      },
+      {
+        "num": "01",
+        "key": "01_norma",
+        "name": "I · 哀悼之翼（诺玛）",
+        "file": "01_norma.mp4",
+        "bytes": 1693131,
+        "hash": "587492e8935945ee"
+      },
+      {
+        "num": "02",
+        "key": "02_zero",
+        "name": "II · 冰海王座（零）",
+        "file": "02_zero.mp4",
+        "bytes": 2245308,
+        "hash": "66e8990ba3f19519"
+      },
+      {
+        "num": "03",
+        "key": "03_chenwenwen",
+        "name": "III · 火之晨曦（陈雯雯）",
+        "file": "03_chenwenwen.mp4",
+        "bytes": 1030806,
+        "hash": "aac3aa2250a8acf5"
+      },
+      {
+        "num": "04",
+        "key": "04_xiami",
+        "name": "IV · 悼亡者之瞳（夏弥）",
+        "file": "04_xiami.mp4",
+        "bytes": 845979,
+        "hash": "417fe7d1594670a8"
+      },
+      {
+        "num": "05",
+        "key": "05_erii",
+        "name": "V · 黑月之潮（上杉绘梨衣）",
+        "file": "05_erii.mp4",
+        "bytes": 1285826,
+        "hash": "fdf412c51cfb5846"
+      },
+      {
+        "num": "06",
+        "key": "06_nono",
+        "name": "VI · 奥丁之渊（陈墨瞳）",
+        "file": "06_nono.mp4",
+        "bytes": 801478,
+        "hash": "d8f53e5f17767024"
+      },
+      {
+        "num": "07",
+        "key": "07_suqian",
+        "name": "VII · 世界的重启（苏茜）",
+        "file": "07_suqian.mp4",
+        "bytes": 1852212,
+        "hash": "03ece1447da37d8b"
+      },
+      {
+        "num": "08",
+        "key": "08_mai",
+        "name": "VIII · 悼亡者归来（酒德麻衣）",
+        "file": "08_mai.mp4",
+        "bytes": 1469841,
+        "hash": "a08f8f3e48f7edd2"
+      }
+    ]
+  },
+  "notes": [
+    "2.0.0 全链路架构整修与稳定性里程碑版：新增全卡共享契约词典（共用/契约词典.js），统一八纪章真值键、六维/品质/命格枚举、言灵表、双重真身防剧透解析与主窗口互斥锁；世界书热更新与剧情窗口改走 ST 原生 loadWorldInfo + saveWorldInfo 立即刷盘与三方逐字段合并，绝不向私人主书误写 536 条并完整保留未知 extensions；剧情窗口默认预开幕数收束为 1 幕，支持 WORLDINFO_ENTRIES_LOADED 本轮内存零写盘筛选与修复锁幕按钮自锁；远程加载器引入 IndexedDB 校验缓存，开局视频恢复 @main 引用兑现 ADR-0010；修复 ST 1.19 发前对抗骰竞态、天机 1,011 事件 L2 大纲解析回归与三态分支隔离、正文离线 .lz-raw-fallback 可读降级与安全按楼裁剪、状态栏 Toast 存活与权威战力拆解、开局预览与正式建档 100% 合一、魔鬼交易厅/前尘回响彻底接入 LZExt 协议、以及创意工坊八纪章/枚举对齐、原子备份可恢复、15 张 4K 官方壁纸画廊接通与单入口 构建全部.cjs 全链路新鲜度校验。",
+    "1.1.0 编年卡号校准·斗罗式剧情改写·工坊开放与全链路体验升级版：主世界书 131 幕全部 1011 条原著事件标题注入精确【卡号】（如 事件1【1-0001-07】）并在《本局事实》投影完整本幕事件表与未到期防误标守卫，彻底根治第二幕事件1被模型误认为 1-0002-01 导致卡剧情的问题；主角未参与且无蝴蝶波及的原著事件在公历跨过结束日后自动按场外惯性推进；状态栏编年页升级为斗罗同款“划掉原剧情 + 下方直接展示改写后新走向与蝴蝶跳转签”，蝴蝶效应补齐独立名称、原著vs改写对比及 8 条活跃自动收束防无限繁殖；打通无损改写已建档离场人物/表层名/双人合写路径与 null 脏值清洗，补齐主角开局人设背景、六维战力、在场已揭晓 NPC 能力投影与压制类装备战力折算，扩容天机长词条读取；开放 NPC 独立行囊与双向调拨、状态栏设置页新增发前 2d10 对抗骰开关与自由战力覆写开关（全面放开创意工坊世界书改数据），明确好感度 200 满值九档标尺防卡 100 与共同记忆自动归纳；修复开局页切步清空多行文本框、移除幽灵初始弗里嘉弹匣并补齐行囊/体术编辑面板与言灵/命格独立代价及劫兆输入框；打通创意工坊头像导入至状态栏、正文对白与开局页并兼容反向代理图像路径。",
+    "1.0.6 人设跨卷联动·热更与人物去重修复版：主世界书 132 位角色绿灯人设改为全员常开且每人严格按就近卷匹配开启唯一 1 条（优先本卷，其次小于本卷的最近卷，再次向后最近卷，7 条人物总览仍仅开当前卷），跨卷存活旧友与提前造访未来角色均可自动触发人设；根治热更新读取局部正则误传 name:\"current\" 导致重复重写及脚本热重载后卡在“正在同步角色局部正则…”的问题，补齐 iframe 失活自动接管解锁与主窗口版本解析器内存缓存即时刷新；修复邦达列夫别名被排除在归并之外导致同一人物拆出双档、无损合并旧存档重复人物档案与头衔/姓名变体，并保护“老赫尔佐格博士”不被防剧透遮罩误替换成“老邦达列夫博士”。",
+    "1.0.5 综合修复与体验升级版：修复非第1卷开局写入第0楼被重置回第1卷、落笔漏切131条剧情幕与未即时刷盘问题，新增第0楼旧存档自动自愈与重命名/附加/全局世界书挂载兼容；修复手动跨卷锁幕不切当前卷、NPC面板串显主角气运与死劫标签、零宽隐形字符导致词条无法化解、MVU内部$internal字段误报警；在100%保持原厂战力数值不变的前提下补齐317分卷档案T3编译、全角色血统/暴血/原著言灵/六项训练差异化水合与状态栏原作档案展示，修正普通人类与特殊生命种属识别；状态栏新增本地上传头像（支持仅换头像保留立绘）并修复手机端名册竖排挤压；修复热更新同步局部正则后重载卡死提示、开局封面按钮裁切与重复入口、创意工坊体检对龙族ZOD的命名误报。",
+    "1.0.4 移动端弹窗与界面修复版：全卡固定弹窗与全屏舞台（热更新中心、开局建档舞台、秘档库/系统设置/确认框、天机星盘、剧情窗口、创意工坊）全面接入浏览器 Top Layer 顶层挂载与 visualViewport 视口自校准，彻底解决 SNOWLINE 等含 transform/遮罩的手机酒馆主题下弹窗飞顶裁切、无法点击更新与顶栏上移问题，并补齐刘海/灵动岛安全区；修复开局封面辅助栏按钮边框溢出，改为宽敞双列六格并新增类脑「Discord更新页」直达按钮。",
+    "1.0.3 换肤与变量规则强化版：修复常规角色默认揭晓=false 在状态栏被存为 public: 头像键导致正文（如路明非·槎客渡星）不跟随换肤的问题，同时打通 npc:/public: 历史键兼容与跨窗口即时广播；对标斗罗全面扩写《变量更新规则》与 11 项逐模块强制核对《变量输出格式》，并在《变量展示》暴露已建档离场人物、训练模式与上轮校验提醒，大幅提升日常互动、自由间期与主线推进的变量更新积极度与准确度。",
+    "1.0.2 稳定修复版：修复世界书《变量展示》EJS 提前入局日期判定的外部函数引用报错（day is not defined）；统一 Python/JS 远程加载器壳子 JSON 序列化消除热更后误报「待同步」；修复发消息时输入事件误触关闭滚动保护与历史楼层重绘导致的聊天区跳回顶部。",
+    "1.0.1 体验优化版：支持开局自定义提前入局公历年份、手机端时点事件流式竖排防挤压、状态栏原地展开查阅世界书原著事件详情、言灵周期表校准与高频口语化世界书触发词扩充。",
+    "1.0.0 龙族Prime 正式首发：完整拼装主世界书（七卷 29 篇 131 幕原著指导 + 317 分卷人设 + 7 人物总览 + 57 四池世界观 + [mvu_*] 变量引擎规则），支持轻量版远程秒开与分片无损热更新。",
+    "开放四大创作者扩展接口（window.LZExt）：状态栏主题沙盒接口（bar-theme）、正文美化主题沙盒接口（prose-theme）、叙事核心接口（core）与金手指接口（gf）；内置《前尘回响·唯君忘川》与《魔鬼交易厅》全面解耦独立化。"
+  ],
+  "upstream": "https://github.com/1798547983tt/longzu-prime-scripts",
+  "upstreamVersion": "2.0.0",
+  "mediaRepo": "1798547983tt/longzu-prime-scripts"
+}

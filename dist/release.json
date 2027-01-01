@@ -3,7 +3,7 @@
   "repo": "3560501383/tulong-prime-scripts",
   "branch": "main",
   "major": 2,
-  "version": "2.13.0",
+  "version": "2.0.12",
   "cdns": [
     "https://testingcf.jsdelivr.net/gh/",
     "https://cdn.jsdelivr.net/gh/",
@@ -43,7 +43,7 @@
         "排除渲染结束标签": "",
         "显示核心审查": false
       },
-      "stubH53": "094bb3f110a57b",
+      "stubH53": "1e73b9b972ce2f",
       "contentH53": "1c2f3f4cdaf19a",
       "bytes": 592815
     },
@@ -60,7 +60,7 @@
         "buttons": []
       },
       "data": {},
-      "stubH53": "1c1de73e938c6f",
+      "stubH53": "1ef391e052a46a",
       "contentH53": "0a4686fb24cc77",
       "bytes": 739648
     },
@@ -86,7 +86,7 @@
         "剧情窗口后几幕": 1,
         "窗口移动时提示": false
       },
-      "stubH53": "1b155c662a2e8b",
+      "stubH53": "162ebc8ee3e716",
       "contentH53": "0c56e0434a034d",
       "bytes": 376024
     },
@@ -116,8 +116,8 @@
         ]
       },
       "data": {},
-      "stubH53": "143a784829d424",
-      "contentH53": "0f4585deb7c19f",
+      "stubH53": "15263832b07a8b",
+      "contentH53": "15b8156d2d4943",
       "bytes": 2009239
     },
     {
@@ -138,7 +138,7 @@
         ]
       },
       "data": {},
-      "stubH53": "18c0a04cbae6d2",
+      "stubH53": "05807051fcc318",
       "contentH53": "13640cbde840ce",
       "bytes": 242347
     },
@@ -155,8 +155,8 @@
         "buttons": []
       },
       "data": {},
-      "stubH53": "133bf7d6093b65",
-      "contentH53": "073a325fa4ca18",
+      "stubH53": "08b3fac6a7fe56",
+      "contentH53": "03d3b9125e4a5a",
       "bytes": 1143913
     },
     {
@@ -177,7 +177,7 @@
         ]
       },
       "data": {},
-      "stubH53": "09b13bb0fa68db",
+      "stubH53": "08e22605424419",
       "contentH53": "0d719f9d96a42c",
       "bytes": 594628
     },
@@ -194,7 +194,7 @@
         "buttons": []
       },
       "data": {},
-      "stubH53": "15aa146eb1d127",
+      "stubH53": "090012b787bc36",
       "contentH53": "16660e4ac9718e",
       "bytes": 37785
     },
@@ -211,7 +211,7 @@
         "buttons": []
       },
       "data": {},
-      "stubH53": "158c527e327627",
+      "stubH53": "1007251d472067",
       "contentH53": "1b7885e5dfb62e",
       "bytes": 31467
     }
@@ -271,11 +271,11 @@
   ],
   "book": {
     "名": "屠龙Prime",
-    "书版本": "8c0b824620ba",
-    "标签": "2.13.0",
+    "书版本": "739ce09ec6c0",
+    "标签": "2.0.12",
     "条数": 552,
     "字节": 12036446,
-    "manifestH53": "18a0a5a6865f7f"
+    "manifestH53": "0623a2edf1d6b6"
   },
   "openingMedia": {
     "ready": true,

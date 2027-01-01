@@ -1,40 +1,40 @@
 {
-  "2.7.0": {
+  "2.8.0": {
     "upstream": "https://github.com/1798547983tt/longzu-prime-scripts@2.0.0",
     "files": {
-      "floor.js": "4e2c178822b59c58ae0eb6ab2c2bc7524eb8ffeabc5b33f6fb9909c1c4badb46",
-      "zod.js": "0f8d27d1502ef21e0276a273930e69968b7d37391a262656c1f4612b4a371099",
-      "story-window.js": "afe962636ce73c34ac94fb05def2b7dcb79e51997c76f40548a3303a013f967f",
-      "opening.js": "29e4ef0685dfbfff4a2dc86b4a44f826a54382d37fb06ce96a996e682b992ed0",
-      "workshop.js": "c4da2767f4a77b9a35b1eb4e5830433e4aaa3205a48500893e37f7d24afe7af7",
-      "status-bar.js": "71260c5eb8f3b731f5c87182ae35ac9af43701ed85ceef0635f542fb4b2e2796",
-      "tianji.js": "813a1ce4cf4efd524e6fc1d93eb639c865cb1be14e90f8a2f951a6ff03adb9f6",
-      "core-qianchenhuixiang.js": "be1ef69eb6cf7ebc67e6177888bc679ac9384d7828811a3342f19bccd9150cb4",
-      "gf-moguijiaoyiting.js": "5fcb3b273134964c94e481e498e240b46ea500c9f00713b37b58e5d644f3419b",
-      "release.json": "80c52939970670342e101c7a061f206d8eac3db2ab4f9d964f02d2751100a398"
+      "floor.js": "ccf88bdfa629f76737d0671af5f6448b3410473168f583c754fbddf5f3ca7984",
+      "zod.js": "11a44ca3201be61b5dfdea346cf934a5e58c0f83dc39295ecd9c24dfaa0ffd74",
+      "story-window.js": "80485f745ff33438f3a7016050f8d26f8f8876bbfb67960ced46ab47c6ff698f",
+      "opening.js": "7db9b5e734ef37aad52926f92212e26f25068c638d8983a3c08219aca56ee4ae",
+      "workshop.js": "9b7ec171a57d0a25f385b13a1cbf20fcbe43a2bd9c6079be21adec51733e298f",
+      "status-bar.js": "e398e1882e6c80651794ec715e93c592bd42e5b9558c994ad111da7040ebd1c4",
+      "tianji.js": "b47b4a9f11cc7bc230142617f6bf90a2aca4afe7f52afb9cf393e5d92d9c57bd",
+      "core-qianchenhuixiang.js": "234f214c51ca3604a85bb5bbf094a7e53fcd799df86b5aba4b7575f21ad304af",
+      "gf-moguijiaoyiting.js": "1c5da54f1d9133550fd1813f5e37f92b8c050061507344f042cb3b1c4da7058d",
+      "release.json": "19658b72da12f7d125bc87f84ad403e928850e6ee0edd6ed5e8e06123ba24eb7"
     },
     "scripts": {
-      "floor.js": "屠龙楼层",
-      "zod.js": "屠龙ZOD",
-      "story-window.js": "屠龙剧情窗口",
-      "opening.js": "屠龙开局",
-      "workshop.js": "屠龙创意工坊",
-      "status-bar.js": "屠龙状态栏",
-      "tianji.js": "屠龙天机",
-      "core-qianchenhuixiang.js": "屠龙核心·前尘回响",
-      "gf-moguijiaoyiting.js": "屠龙金手指·魔鬼交易厅"
+      "floor.js": "龙族楼层",
+      "zod.js": "龙族ZOD",
+      "story-window.js": "龙族剧情窗口",
+      "opening.js": "龙族开局",
+      "workshop.js": "龙族创意工坊",
+      "status-bar.js": "龙族状态栏",
+      "tianji.js": "龙族天机",
+      "core-qianchenhuixiang.js": "龙族核心·前尘回响",
+      "gf-moguijiaoyiting.js": "龙族金手指·魔鬼交易厅"
     },
     "book": {
-      "书版本": "9d2992f179d7",
-      "标签": "2.7.0",
+      "书版本": "0a22f62d5e67",
+      "标签": "2.8.0",
       "条数": 553,
-      "字节": 9050819,
+      "字节": 10008453,
       "files": {
-        "manifest.json": "2e19a2a4c8a5cce89412024768c4d0bc89baa28e6e03912edf78a65aa7bf514b",
-        "part-01.json": "06b2a88cf30bc4705c172d5445d81c8025c10be6e4bd99cb1105227c95241949",
-        "part-02.json": "4a300fb8813221e2df25951cdcd157701a74fc59d79be586f5d5d6427fe088c7",
-        "part-03.json": "8014d7ce6d6f1effe99ea34a3f47dfee783c80d4504634669d95d68a37b6c873",
-        "part-04.json": "e72b333e9da4f4f511c948efa1d02c7f6f32ff678efe1dd0bfe54be256c1a472"
+        "manifest.json": "5eb70c19160805d05b40e5873e5bd57e789d33b41e0546a9625c442a6f7dc96b",
+        "part-01.json": "03bafa2834a9ac00f6b576b5cf3289225a37c62eb01087563bc56e8fc6f99b60",
+        "part-02.json": "5821e68383c5cc47736172c4f2b5a42fa05dfcdee69269ce99205eb8aedfd202",
+        "part-03.json": "ceaa33ab4c5eb2e97dad8d618b7c128b5b0340cc6c648e3d5335cdc8b731f11b",
+        "part-04.json": "b58d33b99a8590ea3c3ca64f88c864f364f862d077438ecab1be8f2363b5cad5"
       }
     }
   }

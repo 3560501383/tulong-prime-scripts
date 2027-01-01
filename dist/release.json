@@ -3,7 +3,7 @@
   "repo": "3560501383/tulong-prime-scripts",
   "branch": "main",
   "major": 2,
-  "version": "2.7.0",
+  "version": "2.8.0",
   "cdns": [
     "https://testingcf.jsdelivr.net/gh/",
     "https://cdn.jsdelivr.net/gh/",
@@ -21,66 +21,198 @@
   "resolverCode": "// 龙族Prime 远程脚本·版本解析器（2.0.0 · 主窗口单例 window.__LZ_REMOTE_V1__，所有远程脚本共用）。\n// 卡内加载器通过 new window.parent.Function(这段)() 在主窗口建出，避免切聊天拆卸 iframe 导致 Promise 悬空。\n// 版本规则：\n//   - 卡内写死保底版本 min（合卡那一刻的版本，GitHub tag 永久保留）；\n//   - 默认分支 channels.json 记录各大版本最新小版本（如 {\"2\": \"2.0.0\", \"latest\": \"2.0.0\"}）；\n//   - 本页首次解析版本时：若 localStorage 记过同大版本则立即零等待返回，同时后台刷新渠道供下次生效；未记过则并发询问全部渠道镜像（最多等 wait 毫秒）；\n//   - 永远不低于 min；同一页面内所有脚本共享同一份 memo 版本，并记录实测最快获胜 CDN（preferredCdn / orderCdns）供加载器、世界书与热更新复用。\nconst memo = new Map();\nconst loaded = Object.create(null);\nconst CDN_LS_KEY = 'lz-remote:best-cdn';\nlet lastToast = 0;\n\nconst isSemver = (v) => typeof v === 'string' && /^\\d+\\.\\d+\\.\\d+$/.test(v);\nconst valid = (v, major, allowCross = false) =>\n  isSemver(v) && (allowCross || major === 'auto' || Number(v.split('.')[0]) === Number(major));\nconst cmp = (a, b) => {\n  const x = a.split('.').map(Number);\n  const y = b.split('.').map(Number);\n  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];\n};\nconst atLeast = (min, v) => (v && cmp(v, min) > 0 ? v : min);\nconst store = (() => {\n  try {\n    return window.localStorage;\n  } catch (_) {\n    return null;\n  }\n})();\nconst read = (k) => {\n  try {\n    return store ? store.getItem(k) : null;\n  } catch (_) {\n    return null;\n  }\n};\nconst write = (k, v) => {\n  try {\n    if (store) store.setItem(k, v);\n  } catch (_) {\n    /* 隐私模式或存储满时跳过 */\n  }\n};\n\nlet bestCdn = read(CDN_LS_KEY) || '';\n\nfunction extractCdnPrefix(url) {\n  const s = String(url || '');\n  const m = s.match(/^(https:\\/\\/[^/]+\\/gh\\/)/i);\n  if (m) return m[1];\n  if (s.startsWith('https://raw.githubusercontent.com/')) return 'https://raw.githubusercontent.com/';\n  return '';\n}\n\nfunction recordCdn(urlOrPrefix) {\n  const p = extractCdnPrefix(urlOrPrefix) || (typeof urlOrPrefix === 'string' && urlOrPrefix.startsWith('https://') ? urlOrPrefix : '');\n  if (!p) return;\n  bestCdn = p;\n  write(CDN_LS_KEY, p);\n}\n\nfunction orderCdns(cdns) {\n  const list = Array.isArray(cdns) ? cdns.filter(Boolean) : [];\n  if (!bestCdn || !list.includes(bestCdn)) return list.slice();\n  return [bestCdn, ...list.filter((c) => c !== bestCdn)];\n}\n\nasync function fetchJson(url, ms) {\n  const ac = new AbortController();\n  const t = setTimeout(() => ac.abort(), ms);\n  try {\n    const r = await fetch(url, { cache: 'no-cache', signal: ac.signal });\n    if (!r.ok) throw new Error('HTTP ' + r.status);\n    return await r.json();\n  } finally {\n    clearTimeout(t);\n  }\n}\n\nfunction ask(cfg) {\n  const wait = cfg.wait || 4000;\n  const list = Array.isArray(cfg.channels) ? cfg.channels : [];\n  return new Promise((resolve) => {\n    let best = null;\n    let firstWinnerRecorded = false;\n    let left = list.length;\n    let grace = null;\n    let over = false;\n    const done = () => {\n      if (over) return;\n      over = true;\n      clearTimeout(hard);\n      clearTimeout(grace);\n      resolve(best);\n    };\n    const hard = setTimeout(done, wait);\n    if (!left) done();\n    for (const url of list) {\n      fetchJson(url, wait)\n        .then((j) => {\n          if (!j || typeof j !== 'object') return;\n          if (!firstWinnerRecorded) {\n            firstWinnerRecorded = true;\n            recordCdn(url);\n          }\n          const autoMap = j.auto && typeof j.auto === 'object' ? j.auto : null;\n          let v = null;\n          let allowCross = false;\n          if (cfg.major === 'auto') {\n            v = j.latest;\n            allowCross = true;\n          } else if (autoMap && isSemver(autoMap[String(cfg.major)])) {\n            v = autoMap[String(cfg.major)];\n            allowCross = Number(v.split('.')[0]) >= Number(cfg.major);\n          } else {\n            v = j[String(cfg.major)];\n          }\n          if (!valid(v, cfg.major, allowCross)) return;\n          best = best && cmp(best, v) >= 0 ? best : v;\n          if (!grace) grace = setTimeout(done, 300);\n        })\n        .catch(() => {})\n        .finally(() => {\n          left -= 1;\n          if (!left) done();\n        });\n    }\n  });\n}\n\nfunction pick(cfg) {\n  const key = cfg.repo + '@' + cfg.major;\n  if (memo.has(key)) return memo.get(key);\n  const lsKey = 'lz-remote:' + key;\n  const saved = read(lsKey);\n  const fresh = ask(cfg).then((v) => {\n    if (v) write(lsKey, v);\n    return v;\n  });\n  const okSaved = isSemver(saved) && (cfg.major === 'auto' || Number(saved.split('.')[0]) >= Number(cfg.major));\n  const p = okSaved ? Promise.resolve(saved) : fresh;\n  memo.set(key, p);\n  return p;\n}\n\nreturn {\n  async version(cfg) {\n    return atLeast(cfg.min, await pick(cfg));\n  },\n  remember(repo, major, ver) {\n    if (!repo || major == null || !valid(ver, major, major === 'auto')) return;\n    const key = repo + '@' + major;\n    write('lz-remote:' + key, ver);\n    memo.set(key, Promise.resolve(ver));\n  },\n  preferredCdn() {\n    return bestCdn || '';\n  },\n  recordCdn,\n  orderCdns,\n  note(name, info) {\n    loaded[name] = info;\n  },\n  shouldToast() {\n    const now = Date.now();\n    if (now - lastToast < 15000) return false;\n    lastToast = now;\n    return true;\n  },\n  loaded,\n};\n",
   "scripts": [
     {
-      "name": "屠龙楼层",
+      "name": "龙族楼层",
+      "id": "d4a7c912-6e3b-4f58-a1c2-8b9e0d3f5a64",
+      "remote": true,
       "file": "floor.js",
+      "category": "core",
       "enabled": true,
-      "h53": "02579f31137f11",
+      "info": "龙族楼层 2.0.0 · 正文画卷（ADR 0008）：支持象牙暖白 / 极简白 / 光学棱镜与工坊自定义底纸及书卷无框对白；离线或脚本禁用时通过 .lz-raw-fallback 平滑可读降级。\n变量更新与交锋裁决：<UpdateVariable> 渲染为折叠卡片；只读展示 龙族ZOD 已结算的 2d10 交锋裁决卡；楼层末尾预留 [data-lz-snap] 快照槽对接龙族状态栏。\n发给 AI 前裁剪：仅按本卡 AI 历史楼层位置安全裁剪旧更新块（不误删系统预设示范），保留最近 N 层（默认 3 层）。\n脚本按钮“排除渲染”：可配置隐藏思维链标签与切换“显示核心审查”。",
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "排除渲染",
+            "visible": true
+          }
+        ]
+      },
+      "data": {
+        "保留更新块层数": 3,
+        "排除渲染起始标签": "",
+        "排除渲染结束标签": "",
+        "显示核心审查": false
+      },
+      "stubH53": "1654baf6454da7",
+      "contentH53": "0765123e26ed30",
       "bytes": 586582
     },
     {
-      "name": "屠龙ZOD",
+      "name": "龙族ZOD",
+      "id": "e5c862ea-3e72-4b6e-bd9d-6132ace720de",
+      "remote": true,
       "file": "zod.js",
+      "category": "core",
       "enabled": true,
-      "h53": "15fd868a6f75dc",
-      "bytes": 737189
+      "info": "龙族变量系统 2.0.0 · 需先启用 MVU，使用酒馆助手全局 Zod 4。含原作进度、地图与战斗判定。",
+      "button": {
+        "enabled": false,
+        "buttons": []
+      },
+      "data": {},
+      "stubH53": "1e55d1a604aff4",
+      "contentH53": "0b47b6500db7fd",
+      "bytes": 737195
     },
     {
-      "name": "屠龙剧情窗口",
+      "name": "龙族剧情窗口",
+      "id": "3b7a9c14-5d2e-4f81-a6c3-03e8d1a4b903",
+      "remote": true,
       "file": "story-window.js",
+      "category": "core",
       "enabled": true,
-      "h53": "09361eddd6a0ae",
-      "bytes": 372399
+      "info": "龙族Prime 2.0.0 动态世界书调度器 · 自动按当前幕锚点开闭 131 幕窗口（默认后 1 幕）、7 卷人设、四池世界观（含所在地地区临时蓝灯）、卷三双正典分支防火墙及核心/金手指互斥条目。",
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "剧情窗口",
+            "visible": true
+          }
+        ]
+      },
+      "data": {
+        "自动剧情窗口": true,
+        "剧情窗口后几幕": 1,
+        "窗口移动时提示": false
+      },
+      "stubH53": "0ec1db4243720b",
+      "contentH53": "09e6518f1881f6",
+      "bytes": 372405
     },
     {
-      "name": "屠龙开局",
+      "name": "龙族开局",
+      "id": "3f9a72d4-8c1e-4b65-a2f0-9d5e1c4b8a73",
+      "remote": true,
       "file": "opening.js",
+      "category": "core",
       "enabled": true,
-      "h53": "1995803a554b56",
-      "bytes": 1768912
+      "info": "龙族开局 2.0.0 · 《龙族：卡塞尔之门》官网工业制图宽幅八纪章选卷与常驻呼吸伴读建档系统（含 96 条龙族命格气运星盘、言灵周期表、132 原作角色时间线校准、前尘回响与魔鬼交易厅）。需置于「龙族ZOD」之后启用；0 楼开场白放入 <开局创建角色> 或点击脚本按钮即可开启。",
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "打开龙族建档",
+            "visible": true
+          },
+          {
+            "name": "读取开局秘档",
+            "visible": true
+          },
+          {
+            "name": "重新开局",
+            "visible": true
+          }
+        ]
+      },
+      "data": {},
+      "stubH53": "07ae7f5b51819b",
+      "contentH53": "145d5f67c4880a",
+      "bytes": 1768918
     },
     {
-      "name": "屠龙创意工坊",
+      "name": "龙族创意工坊",
+      "id": "5d8a1c74-9e2b-4f63-b0a1-7c3e9d2f5a84",
+      "remote": true,
       "file": "workshop.js",
+      "category": "optional",
       "enabled": true,
-      "h53": "027a6bdfe6d336",
+      "info": "迎着阳光盛大逃亡 · 龙族Prime 2.0 创意工坊：点脚本面板「创意工坊」按钮打开无边框杂志式玩家共创社区。\n支持一键导入与无损卸载：状态栏主题、正文美化主题、4K 壁纸与头像、叙事核心、金手指、命格气运包、言灵武备包、世界书、正则、脚本与开局秘档。\n写入酒馆前均由本地封闭 Shadow DOM 确认框二次授权；被替换或停用的原版条目自动备份在「龙族创意工坊·备份（勿删）」中，卸载即净。",
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "创意工坊",
+            "visible": true
+          }
+        ]
+      },
+      "data": {},
+      "stubH53": "1e27d1fef18bbf",
+      "contentH53": "13640cbde840ce",
       "bytes": 242346
     },
     {
-      "name": "屠龙状态栏",
+      "name": "龙族状态栏",
+      "id": "8b4d91c7-5e2a-4f83-9c1d-7a6e3b0f4d52",
+      "remote": true,
       "file": "status-bar.js",
+      "category": "core",
       "enabled": true,
-      "h53": "1ffe2c29cefe34",
-      "bytes": 1141570
+      "info": "龙族状态栏 2.0.0 · 卡塞尔夜间/晴昼双主题抽屉式内嵌状态栏（含主角｜在场｜名册｜编年｜行程舆图｜行囊｜社团｜修行｜命数｜交锋｜皮肤管理、上传自由裁剪与移动端立绘舞台）。需先启用 MVU 与龙族ZOD。",
+      "button": {
+        "enabled": false,
+        "buttons": []
+      },
+      "data": {},
+      "stubH53": "0960bba5af513e",
+      "contentH53": "1cd17066236ebd",
+      "bytes": 1141576
     },
     {
-      "name": "屠龙天机",
+      "name": "龙族天机",
+      "id": "7a2c8e19-4b53-4d92-8f61-07c3e9a2b907",
+      "remote": true,
       "file": "tianji.js",
+      "category": "optional",
       "enabled": true,
-      "h53": "077d0b137994cd",
-      "bytes": 591644
+      "info": "龙族Prime 2.0.0 诺玛·世界树因果推演参谋 · 融合临界血限、魔鬼契约、蝴蝶效应、柏宝书/数据库纪要与三级变焦大纲，支持流式分支星盘、双重真身防剧透遮罩与双槽可能性注入。",
+      "button": {
+        "enabled": true,
+        "buttons": [
+          {
+            "name": "龙族天机",
+            "visible": true
+          }
+        ]
+      },
+      "data": {},
+      "stubH53": "0f9f6fd16978c4",
+      "contentH53": "06b1a5c79192fd",
+      "bytes": 591650
     },
     {
-      "name": "屠龙核心·前尘回响",
+      "name": "龙族核心·前尘回响",
+      "id": "8c4f1d2a-6e91-4a7b-9c35-08a1f2e4c908",
+      "remote": true,
       "file": "core-qianchenhuixiang.js",
+      "category": "builtin-core",
       "enabled": true,
-      "h53": "026bde9775fc0b",
+      "info": "龙族Prime 2.0.0 官方独立叙事核心 · 《前尘回响·唯君忘川》（群像重生·唯独主角失忆）。完全独立于 龙族ZOD，可自由开关或替换。",
+      "button": {
+        "enabled": false,
+        "buttons": []
+      },
+      "data": {},
+      "stubH53": "1c89da84359c64",
+      "contentH53": "16660e4ac9718e",
       "bytes": 37784
     },
     {
-      "name": "屠龙金手指·魔鬼交易厅",
+      "name": "龙族金手指·魔鬼交易厅",
+      "id": "9d5e2b3c-7f82-4b8c-ad46-09b2e3f5d909",
+      "remote": true,
       "file": "gf-moguijiaoyiting.js",
+      "category": "builtin-gf",
       "enabled": true,
-      "h53": "133381e7ba3b07",
+      "info": "龙族Prime 2.0.0 官方独立金手指 · 《魔鬼交易厅》（双生生命契约·在线讨价还价与履约结算）。完全独立于 龙族ZOD，可自由开关或替换。",
+      "button": {
+        "enabled": false,
+        "buttons": []
+      },
+      "data": {},
+      "stubH53": "1f291dca17ea7b",
+      "contentH53": "1b7885e5dfb62e",
       "bytes": 31466
     }
   ],
@@ -139,11 +271,11 @@
   ],
   "book": {
     "名": "屠龙Prime",
-    "书版本": "9d2992f179d7",
-    "标签": "2.7.0",
+    "书版本": "0a22f62d5e67",
+    "标签": "2.8.0",
     "条数": 553,
-    "字节": 9050819,
-    "manifestH53": "1e4e1cb9dee7b2"
+    "字节": 10008453,
+    "manifestH53": "04175004bfd6ed"
   },
   "openingMedia": {
     "ready": true,

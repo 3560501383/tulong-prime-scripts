@@ -1,4 +1,4 @@
-// 龙族远程正文 floor.js 2.2.0
+// 龙族远程正文 floor.js 2.3.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 // 龙族楼层 2.0.0 · 由 变量系统/源码/构建楼层.cjs 自动生成，外观与解析单源取自 样稿/正文样稿.html。
 /* 龙族Prime 2.0.0 · 全局共用契约词典与轻量运行时基元（单源真值）

@@ -3,7 +3,7 @@
   "repo": "3560501383/tulong-prime-scripts",
   "branch": "main",
   "major": 2,
-  "version": "2.3.0",
+  "version": "2.4.0",
   "cdns": [
     "https://testingcf.jsdelivr.net/gh/",
     "https://cdn.jsdelivr.net/gh/",
@@ -24,63 +24,63 @@
       "name": "屠龙楼层",
       "file": "floor.js",
       "enabled": true,
-      "h53": "10d9d3df6acb41",
+      "h53": "1ce5b414f4d5d8",
       "bytes": 586582
     },
     {
       "name": "屠龙ZOD",
       "file": "zod.js",
       "enabled": true,
-      "h53": "0e1063cf2298f8",
-      "bytes": 737177
+      "h53": "114029c87d5cbd",
+      "bytes": 737189
     },
     {
       "name": "屠龙剧情窗口",
       "file": "story-window.js",
       "enabled": true,
-      "h53": "021461b58a0c1c",
-      "bytes": 372387
+      "h53": "14fbd2ecf358b5",
+      "bytes": 372399
     },
     {
       "name": "屠龙开局",
       "file": "opening.js",
       "enabled": true,
-      "h53": "10794eeffa58e0",
-      "bytes": 1768900
+      "h53": "1f6b6948f638e6",
+      "bytes": 1768912
     },
     {
       "name": "屠龙创意工坊",
       "file": "workshop.js",
       "enabled": true,
-      "h53": "0d9182e65b7da6",
+      "h53": "0f08656a45d68a",
       "bytes": 242346
     },
     {
       "name": "屠龙状态栏",
       "file": "status-bar.js",
       "enabled": true,
-      "h53": "12332d88c83e56",
-      "bytes": 1141558
+      "h53": "17b36e120ba113",
+      "bytes": 1141570
     },
     {
       "name": "屠龙天机",
       "file": "tianji.js",
       "enabled": true,
-      "h53": "0683111f55821f",
-      "bytes": 591632
+      "h53": "1a397d7ecca6dd",
+      "bytes": 591644
     },
     {
       "name": "屠龙核心·前尘回响",
       "file": "core-qianchenhuixiang.js",
       "enabled": true,
-      "h53": "11aca12a0dcbc4",
+      "h53": "016b5ac7c99b44",
       "bytes": 37784
     },
     {
       "name": "屠龙金手指·魔鬼交易厅",
       "file": "gf-moguijiaoyiting.js",
       "enabled": true,
-      "h53": "0ec52e26e458a1",
+      "h53": "02035de64e8a80",
       "bytes": 31466
     }
   ],
@@ -139,11 +139,11 @@
   ],
   "book": {
     "名": "屠龙Prime",
-    "书版本": "fee5c802cf0a",
-    "标签": "2.3.0",
+    "书版本": "63968b038e8d",
+    "标签": "2.4.0",
     "条数": 553,
-    "字节": 6932830,
-    "manifestH53": "007c062a4c04c8"
+    "字节": 7441974,
+    "manifestH53": "0bf65f28523ab8"
   },
   "openingMedia": {
     "ready": true,

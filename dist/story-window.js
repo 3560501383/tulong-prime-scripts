@@ -1,4 +1,4 @@
-// 龙族远程正文 story-window.js 2.0.12
+// 龙族远程正文 story-window.js 2.14.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 /* 龙族剧情窗口 2.0.0（自动生成，请勿直接手改成品） */
 /* 龙族Prime 2.0.0 · 全局共用契约词典与轻量运行时基元（单源真值）
@@ -185,17 +185,17 @@
     叶列娜: Object.freeze({
       id: '叶列娜',
       surface: '金发女孩',
-      surfaceByVol: Object.freeze({}),
-      surfaceAliases: Object.freeze(['金发女孩', '叶列娜']),
-      trueNames: Object.freeze(['末代公主', '莉莉丝', '尤弥尔', '罗曼诺夫·叶列娜']),
+      surfaceByVol: Object.freeze({ '1': '金发女孩', '2': '金发女孩', '3': '金发女孩', '4': '叶列娜', '5': '叶列娜' }),
+      surfaceAliases: Object.freeze(['金发女孩', '叶列娜', '白病号服女孩']),
+      trueNames: Object.freeze(['太古真名尤弥尔', '太古零代种', '零代种', '尤弥尔', '莉莉丝', '末代公主', '罗曼诺夫·叶列娜']),
       protectedPlaces: Object.freeze([]),
     }),
     林弦: Object.freeze({
       id: '林弦',
       surface: '林弦',
       surfaceByVol: Object.freeze({}),
-      surfaceAliases: Object.freeze(['林弦']),
-      trueNames: Object.freeze(['半融合', '摄取纯化', '林弦半融合']),
+      surfaceAliases: Object.freeze(['林弦', '林姐', '林教员']),
+      trueNames: Object.freeze(['皇帝执行者', '林弦半融合', '常态半融合者']),
       protectedPlaces: Object.freeze([]),
     }),
     皇帝: Object.freeze({
@@ -203,7 +203,31 @@
       surface: '神秘执棋者',
       surfaceByVol: Object.freeze({}),
       surfaceAliases: Object.freeze(['神秘执棋者', '幕后执棋者']),
-      trueNames: Object.freeze(['皇帝', '四条锁链']),
+      trueNames: Object.freeze(['幕后皇帝', '旧日皇帝', '尤弥尔另一面', '四条锁链幕后']),
+      protectedPlaces: Object.freeze(['言灵·皇帝', '言灵皇帝', '黑王的皇帝', '皇帝威压', '皇帝序列', '序列皇帝']),
+    }),
+    '曼蒂·冈萨雷斯': Object.freeze({
+      id: '曼蒂·冈萨雷斯',
+      surface: '曼蒂·冈萨雷斯',
+      surfaceByVol: Object.freeze({ '1': '曼蒂·冈萨雷斯', '2': '曼蒂·冈萨雷斯', '3': '曼蒂·冈萨雷斯' }),
+      surfaceAliases: Object.freeze(['曼蒂', '曼蒂·冈萨雷斯', 'Mandy', '金丽人']),
+      trueNames: Object.freeze(['皇帝间谍007', '代号007', '十狱囚犯A5237', 'A5237', '音无神教神使']),
+      protectedPlaces: Object.freeze([]),
+    }),
+    大久保良一: Object.freeze({
+      id: '大久保良一',
+      surface: '大久保良一',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['大久保良一', '大久保']),
+      trueNames: Object.freeze(['猛鬼众内鬼', '流金之夜主谋']),
+      protectedPlaces: Object.freeze([]),
+    }),
+    邵南音: Object.freeze({
+      id: '邵南音',
+      surface: '邵南音',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['邵南音']),
+      trueNames: Object.freeze(['天空与风之王一脉四代种', '纯血四代种']),
       protectedPlaces: Object.freeze([]),
     }),
     诺顿: Object.freeze({
@@ -513,7 +537,7 @@
     }
     flush();
 
-    const headerMatch = /第(4A|4B|5A|[0-3])卷[^\n]*?第(\d+)篇[^\n]*?第(\d+)幕/u.exec(name + '\n' + text.slice(0, 240));
+    const headerMatch = /(?:屠龙·)?第?(4A|4B|5A|1[0-2]|[0-9])卷[^\n]*?(?:第(\d+)篇[^\n]*?)?第(\d+)幕/u.exec(name + '\n' + text.slice(0, 240));
     const actId = headerMatch
       ? `${headerMatch[1]}/${String(Number(headerMatch[2])).padStart(2, '0')}/${String(Number(headerMatch[3])).padStart(2, '0')}`
       : '';
@@ -1144,9 +1168,9 @@
   }
 
   // ── 分卷人物与人物总览：人物总览仅开当前卷；132 位角色绿灯人设全员每人仅开最就近的 1 条（优先本卷，其次小于本卷的最近卷，再次向后最近卷） ──
-  const PERSON_OVERVIEW_RE = /^卷(0|1|2|3|4A|5A|4B)人物总览$/u;
-  const PERSON_ENTRY_RE = /^(.+)·卷(0|1|2|3|4A|5A|4B)$/u;
-  const VOL_RANK = Object.freeze({ '0': 0, '1': 1, '2': 2, '3': 3, '4A': 4, '4B': 4, '5A': 5 });
+  const PERSON_OVERVIEW_RE = /^卷(0|[1-9]|1[0-2])人物总览$/u;
+  const PERSON_ENTRY_RE = /^(.+)·卷(0|[1-9]|1[0-2])$/u;
+  const VOL_RANK = Object.freeze({ '0': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, '11': 11, '12': 12 });
 
   function parsePersonEntry(name) {
     const s = String(name || '');
@@ -1163,9 +1187,7 @@
   }
 
   function allowedVolsForBranch(branchName) {
-    if (branchName === '旧版线') return ['0', '1', '2', '3', '4A', '5A'];
-    if (branchName === '重启线') return ['0', '1', '2', '3', '4B'];
-    return ['0', '1', '2', '3'];
+    return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
   }
 
   // 2.0.0: 与 龙族ZOD selectCanonVolume 完全同构的严格分支隔离选卷器（绝不跨 4A/5A <-> 4B，共享绝不偷读单线独占 4A/5A/4B）
@@ -1186,10 +1208,7 @@
       for (let i = idx - 1; i >= 1; i -= 1) {
         if (set.has(allowed[i])) return allowed[i];
       }
-      // 2. 其次本分支内向后最近现代卷（共享最高至卷3，旧版线至5A，重启线至4B）
-      for (let i = idx + 1; i < allowed.length; i += 1) {
-        if (set.has(allowed[i])) return allowed[i];
-      }
+      // 2. 严禁向未来卷提前剧透（卷1绝不预开卷4/卷6角色分片）
     } else {
       for (let i = 1; i < allowed.length; i += 1) {
         if (set.has(allowed[i])) return allowed[i];
@@ -1243,7 +1262,7 @@
 
   // ── 世界观四池调度 + 所在地命中地区条目临时升为 constant 蓝灯（含同名地标消歧） ──
   const WORLD_GENERAL = '世界观·通用';
-  const WORLD_VOL_RE = /^世界观·卷(0|1|2|3|4A|5A|4B)·总纲$/u;
+  const WORLD_VOL_RE = /^世界观·卷(0|[1-9]|1[0-2])·总纲$/u;
   const WORLD_POOL_RE = /^世界观·(前史|现代|旧版线|重启线)·([^·\r\n]+)$/u;
 
   function worldIsRegion(entry) {
@@ -1303,6 +1322,87 @@
       if (k === '西伯利亚' && /023|零二三|废城|聚变|黑天鹅|避风港/u.test(at)) return false;
       return true;
     });
+  }
+
+  
+  const TULONG_SECRET_GATES = Object.freeze([
+    {
+      name: '屠龙体系·十二作福音灵构赦免苦弱（完整原版）',
+      minVol: 6,
+      alwaysKnowers: ['皇帝', '幕后皇帝'],
+      volKnowers: ['叶列娜', '罗曼诺夫·叶列娜', '林年'],
+      explicitRe: /十二作福音|十二福音|灵构赦免苦弱|赦免苦弱|寄生脑膜|浓雾血液|司米德活肤|链金心脏|熔瞳|冶胃|孢子系统|月计划|十二作|福音/u,
+    },
+    {
+      name: '屠龙体系·太古权现与超级混血种',
+      minVol: 9,
+      alwaysKnowers: ['皇帝', '幕后皇帝'],
+      volKnowers: ['叶列娜', '林年', '林弦', '昂热'],
+      explicitRe: /太古权现|超级龙王狩|狩龙王|龙王狩|亚伊尔|血统坍缩|超级混血种/u,
+    },
+    {
+      name: '屠龙体系·黑天鹅港、蝴蝶计划与Utero计划',
+      minVol: 8,
+      alwaysKnowers: ['皇帝', '幕后皇帝', '零号', '路鸣泽', '赫尔佐格', '玛特维娅'],
+      volKnowers: ['叶列娜', '林年', '昂热', '王将'],
+      explicitRe: /蝴蝶计划|Utero计划|红皮书计划|42号地堡|所罗门圣殿会|玛特维娅/iu,
+    },
+    {
+      name: '屠龙体系·切尔诺贝利监狱（十狱）与四色分区',
+      minVol: 5,
+      alwaysKnowers: ['皇帝', '幕后皇帝', '昂热', '副校长'],
+      volKnowers: ['林年', '曼蒂', '曼蒂·冈萨雷斯'],
+      explicitRe: /切尔诺贝利监狱|切尔诺贝利十狱|十狱|灰髓质|A5237/u,
+    },
+  ]);
+
+  function extractPresentActors(stat) {
+    const names = new Set();
+    if (!stat || typeof stat !== 'object') return names;
+    if (stat.主角 && stat.主角.姓名) names.add(String(stat.主角.姓名).trim());
+    const people = stat.人物 && typeof stat.人物 === 'object' ? stat.人物 : {};
+    for (const [k, v] of Object.entries(people)) {
+      if (!v || typeof v !== 'object') continue;
+      if (v.在场 === true || (v.状态 && v.状态.在场 === true)) {
+        names.add(String(k).trim());
+        if (v.姓名) names.add(String(v.姓名).trim());
+        if (v.原作ID) names.add(String(v.原作ID).trim());
+      }
+    }
+    return names;
+  }
+
+  function secretLorePlan(entries, stat, vol, userMsg = '', excludedNames = null) {
+    const excluded = toExcludedSet(excludedNames);
+    const 改动 = [];
+    let 放行 = 0;
+    let 屏蔽 = 0;
+    const vNum = Number(vol || 1) || 1;
+    const present = extractPresentActors(stat);
+    const uText = String(userMsg || '');
+    const gateByName = new Map(TULONG_SECRET_GATES.map((g) => [g.name, g]));
+
+    for (const e of entries || []) {
+      const nm = String((e && (e.name ?? e.comment)) || '');
+      const gate = gateByName.get(nm);
+      if (!gate) continue;
+      // Strict exact actor match (prevents substring exploit like protagonist named "皇帝的儿子")
+      const hasAlways = gate.alwaysKnowers.some((kn) => present.has(kn));
+      const hasVolKnower = vNum >= gate.minVol && gate.volKnowers.some((kn) => present.has(kn));
+      // For 林年 specifically on Gospel, require vNum >= 7 (Vol 7 awakening)
+      const isLinNianOnlyGospel =
+        gate.name === '屠龙体系·十二作福音灵构赦免苦弱（完整原版）' &&
+        vNum === 6 &&
+        !present.has('叶列娜') &&
+        !present.has('罗曼诺夫·叶列娜');
+      const explicitHit = uText !== '' && gate.explicitRe.test(uText);
+      let on = hasAlways || (hasVolKnower && !isLinNianOnlyGospel) || explicitHit;
+      if (on && excluded && excluded.has(nm)) on = false;
+      if (on) 放行 += 1;
+      else 屏蔽 += 1;
+      if (Boolean(e.enabled) !== on) 改动.push({ uid: e.uid, name: nm, enabled: on });
+    }
+    return { 改动, 放行, 屏蔽 };
   }
 
   function worldPlan(entries, vol, branchName, placeStr, excludedNames = null) {
@@ -1531,6 +1631,8 @@
     worldIsRegion,
     regionMatchesPlace,
     worldPlan,
+    extractPresentActors,
+    secretLorePlan,
     canonicalCoreId,
     canonicalGfId,
     parseExtEntryOwner,
@@ -1575,7 +1677,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
   const KEY_EXCLUDED = '手动排除条目';
   const START_WAIT = 8000;
   const SKIP_TAIL = new Set(['regenerate', 'swipe']);
-  const DRAGON_BOOK_SIGNATURES = ['龙族世界书版本', '[initvar]变量初始化', '龙族力量体系', '第1卷 剧情篇章'];
+  const DRAGON_BOOK_SIGNATURES = ['龙族世界书版本', '[initvar]变量初始化', '世界观·通用', '水哥理念'];
 
   const W = (() => {
     try {
@@ -1959,7 +2061,12 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
         break;
       }
     }
-    return { stat, story };
+    const recentUsers = [];
+    for (let i = c.length - 1; i >= 0 && recentUsers.length < 3; i -= 1) {
+      if (c[i] && c[i].is_user && !c[i].is_system) recentUsers.push(String(c[i].mes || ''));
+    }
+    const userMsg = recentUsers.join('\n');
+    return { stat, story, userMsg };
   }
 
   function openingRecord() {
@@ -1983,6 +2090,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
     open: [],
     people: null,
     world: null,
+    secret: null,
     core: null,
     gf: null,
     excludedCount: 0,
@@ -2118,7 +2226,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
   // 纯只读检测（绝不修改任何楼层变量）
   async function inspect(skipTail) {
     status.book = await resolveDragonBookVerified();
-    const { stat, story } = latest(skipTail);
+    const { stat, story, userMsg } = latest(skipTail);
     const s = settings();
     status.plan = R.planWindow(ACT_INDEX, stat, story, s.n);
     const vol = R.effectiveVol(stat, status.plan);
@@ -2128,6 +2236,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
       status.open = [];
       status.people = null;
       status.world = null;
+      status.secret = null;
       status.core = null;
       status.gf = null;
       status.excludedCount = 0;
@@ -2140,6 +2249,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
     status.people = vol ? { 卷: vol, ...R.personPlan(entries, vol, branchName, excl) } : null;
     const place = R.extractPlaceContext(stat);
     status.world = vol ? { 卷: vol, 分支: branchName, 地点: place, ...R.worldPlan(entries, vol, branchName, place, excl) } : null;
+    status.secret = vol ? R.secretLorePlan(entries, stat, vol, userMsg, excl) : null;
     const rec = openingRecord();
     const core = R.chatCore(rec, stat);
     const gf = R.chatGf(rec, stat);
@@ -2171,6 +2281,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
       : []
           .concat(status.people ? status.people.改动 : [])
           .concat(status.world ? status.world.改动 : [])
+          .concat(status.secret ? status.secret.改动 : [])
           .concat(extChanges);
     const windowOn = (!s.memMode || force) && (s.auto || force) && !!status.plan;
     const changes = alwaysChanges.concat(windowOn && status.wp ? status.wp.改动 : []);
@@ -2591,10 +2702,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
         : null,
     );
 
-    const firewallHint =
-      curVol === '3' && curBranch === '共享'
-        ? '〔卷三分支防火墙生效中：未锁定旧版线/重启线前不跨卷预开 4A/4B〕'
-        : '';
+    const firewallHint = '';
 
     const openList = p
       ? el(
@@ -2869,7 +2977,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
     if (!s.memMode) return;
     try {
       const bookName = status.book || boundPrimaryName();
-      const { stat, story } = latest(false);
+      const { stat, story, userMsg } = latest(false);
       const plan = R.planWindow(ACT_INDEX, stat, story, s.n);
       const vol = R.effectiveVol(stat, plan);
       const branchName = R.normBranch(vol, (stat && stat.时空 && stat.时空.正典分支) || (plan && plan.分支));
@@ -2902,6 +3010,7 @@ const ACT_INDEX = {"卷":[{"名":"0","标题":"前传旧史（哀悼之翼 · �
         .concat(s.auto && plan ? R.windowPlan(ACT_INDEX, allLoreEntries, plan, excl).改动 : [])
         .concat(vol ? R.personPlan(allLoreEntries, vol, branchName, excl).改动 : [])
         .concat(vol ? R.worldPlan(allLoreEntries, vol, branchName, place, excl).改动 : [])
+        .concat(vol ? R.secretLorePlan(allLoreEntries, stat, vol, userMsg, excl).改动 : [])
         .concat(R.corePlan(allLoreEntries, core, excl).改动)
         .concat(R.gfPlan(allLoreEntries, gf, excl).改动);
       status.memFilteredCount = R.applyRuntimeMemoryFilter(lores, bookName, changes);

@@ -1,4 +1,4 @@
-// 龙族远程正文 workshop.js 2.0.12
+// 龙族远程正文 workshop.js 2.14.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 // 龙族创意工坊（迎着阳光盛大逃亡）卡内入口 2.0.0：由 创意工坊/site/entry/build.mjs 自动生成，连接 https://longzu.730107129.xyz
 (() => {
@@ -211,10 +211,10 @@ function normalizeChapterId(raw) {
   return null;
 }
 
-const PERSON = /·卷(0|1|2|3|4A|5A|4B)$/u;
-const PERSON_INDEX = /^卷(0|1|2|3|4A|5A|4B)人物总览$/u;
+const PERSON = /·卷(0|[1-9]|1[0-2]|4A|5A|4B)$/u;
+const PERSON_INDEX = /^卷(0|[1-9]|1[0-2]|4A|5A|4B)人物总览$/u;
 const ACT = /篇·第[零一二三四五六七八九十百\d]+幕\s/u;
-const PLOT_INDEX = /^第(0|1|2|3|4A|5A|4B)卷 剧情篇章$/u;
+const PLOT_INDEX = /^(?:第)?(0|[1-9]|1[0-2]|4A|5A|4B)卷(?: 剧情篇章| .*·时间线总表)$/u;
 const PLOT_NAMES = new Set(['剧情索引开始', '剧情索引结束', '原著指导开始', '原著指导结束']);
 const WORLD = /^世界观·/u;
 

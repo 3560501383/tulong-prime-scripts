@@ -1,4 +1,4 @@
-// 龙族远程正文 core-qianchenhuixiang.js 2.0.12
+// 龙族远程正文 core-qianchenhuixiang.js 2.14.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 // 龙族核心·前尘回响 2.0.0 · 由 变量系统/源码/构建扩展.cjs 自动生成（请勿手改成品）
 /* 龙族核心 · 前尘回响·唯君忘川（独立官方扩展模块 · ADR-0009）
@@ -322,7 +322,7 @@
     const branchName = cleanStr(s?.时空?.正典分支 || '共享');
     const curVol = cleanStr(s?.时空?.当前卷 || '1');
     const isReboot = branchName === '重启线' || curVol === '4B';
-    const allowedVols = isReboot ? ['0', '1', '2', '3', '4B'] : ['0', '1', '2', '3', '4A', '5A'];
+    const allowedVols = ["0","1","2","3","4","5","6","7","8","9","10","11","12"];
     const out = [];
     for (const [id, periods] of Object.entries(cast)) {
       if (!isObj(periods)) continue;

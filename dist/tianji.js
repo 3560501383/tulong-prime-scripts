@@ -1,4 +1,4 @@
-// 龙族远程正文 tianji.js 2.10.0
+// 龙族远程正文 tianji.js 2.11.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 /* 龙族天机 2.0.0（由 样稿/天机样稿.html + 源码/天机/* 单源生成，请勿直接手改成品） */
 /* 龙族Prime 2.0.0 · 全局共用契约词典与轻量运行时基元（单源真值）
@@ -182,9 +182,30 @@
 
   // 6. 双重真身防剧透权威配置（绝不受 设置.沉浸遮罩 开关影响！）
   const DUAL_ACTORS = Object.freeze({
-    叶列娜: Object.freeze({ surfaceName: '金发女孩', surfaceSpecies: '混血种', surfaceRating: '未知', secretTokens: Object.freeze(['末代公主', '莉莉丝', '尤弥尔', '罗曼诺夫·叶列娜']) }),
-    林弦: Object.freeze({ surfaceName: '林弦', surfaceSpecies: '人类', surfaceRating: '未知', secretTokens: Object.freeze(['半融合', '摄取纯化']) }),
-    皇帝: Object.freeze({ surfaceName: '神秘执棋者', surfaceSpecies: '未知', surfaceRating: '未知', secretTokens: Object.freeze(['皇帝', '四条锁链']) }),
+    叶列娜: Object.freeze({
+      id: '叶列娜',
+      surface: '金发女孩',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['金发女孩', '叶列娜']),
+      trueNames: Object.freeze(['末代公主', '莉莉丝', '尤弥尔', '罗曼诺夫·叶列娜']),
+      protectedPlaces: Object.freeze([]),
+    }),
+    林弦: Object.freeze({
+      id: '林弦',
+      surface: '林弦',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['林弦']),
+      trueNames: Object.freeze(['半融合', '摄取纯化', '林弦半融合']),
+      protectedPlaces: Object.freeze([]),
+    }),
+    皇帝: Object.freeze({
+      id: '皇帝',
+      surface: '神秘执棋者',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['神秘执棋者', '幕后执棋者']),
+      trueNames: Object.freeze(['皇帝', '四条锁链']),
+      protectedPlaces: Object.freeze([]),
+    }),
     诺顿: Object.freeze({
       id: '诺顿',
       surface: '老唐',

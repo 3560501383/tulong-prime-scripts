@@ -1,4 +1,4 @@
-// 龙族远程正文 status-bar.js 2.10.0
+// 龙族远程正文 status-bar.js 2.11.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 // 龙族状态栏 2.0.0 · 由 变量系统/源码/构建状态栏.cjs 自动生成，外观单源取自 样稿/状态栏样稿.html。
 /* 龙族Prime 2.0.0 · 全局共用契约词典与轻量运行时基元（单源真值）
@@ -182,9 +182,30 @@
 
   // 6. 双重真身防剧透权威配置（绝不受 设置.沉浸遮罩 开关影响！）
   const DUAL_ACTORS = Object.freeze({
-    叶列娜: Object.freeze({ surfaceName: '金发女孩', surfaceSpecies: '混血种', surfaceRating: '未知', secretTokens: Object.freeze(['末代公主', '莉莉丝', '尤弥尔', '罗曼诺夫·叶列娜']) }),
-    林弦: Object.freeze({ surfaceName: '林弦', surfaceSpecies: '人类', surfaceRating: '未知', secretTokens: Object.freeze(['半融合', '摄取纯化']) }),
-    皇帝: Object.freeze({ surfaceName: '神秘执棋者', surfaceSpecies: '未知', surfaceRating: '未知', secretTokens: Object.freeze(['皇帝', '四条锁链']) }),
+    叶列娜: Object.freeze({
+      id: '叶列娜',
+      surface: '金发女孩',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['金发女孩', '叶列娜']),
+      trueNames: Object.freeze(['末代公主', '莉莉丝', '尤弥尔', '罗曼诺夫·叶列娜']),
+      protectedPlaces: Object.freeze([]),
+    }),
+    林弦: Object.freeze({
+      id: '林弦',
+      surface: '林弦',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['林弦']),
+      trueNames: Object.freeze(['半融合', '摄取纯化', '林弦半融合']),
+      protectedPlaces: Object.freeze([]),
+    }),
+    皇帝: Object.freeze({
+      id: '皇帝',
+      surface: '神秘执棋者',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['神秘执棋者', '幕后执棋者']),
+      trueNames: Object.freeze(['皇帝', '四条锁链']),
+      protectedPlaces: Object.freeze([]),
+    }),
     诺顿: Object.freeze({
       id: '诺顿',
       surface: '老唐',
@@ -1322,7 +1343,7 @@
   };
 });
 
-const LZ_REMOTE_CFG = {"repo":"3560501383/tulong-prime-scripts","mediaRepo":"1798547983tt/longzu-prime-scripts","branch":"main","version":"2.10.0","major":2,"upstream":"https://github.com/1798547983tt/longzu-prime-scripts","upstreamVersion":"2.0.0","cdns":["https://testingcf.jsdelivr.net/gh/","https://cdn.jsdelivr.net/gh/","https://fastly.jsdelivr.net/gh/"],"channels":["https://3560501383.github.io/tulong-prime-scripts/channels.json","https://raw.githubusercontent.com/3560501383/tulong-prime-scripts/main/channels.json","https://cdn.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json","https://fastly.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json"],"wait":4000,"headWait":15000};
+const LZ_REMOTE_CFG = {"repo":"3560501383/tulong-prime-scripts","mediaRepo":"1798547983tt/longzu-prime-scripts","branch":"main","version":"2.11.0","major":2,"upstream":"https://github.com/1798547983tt/longzu-prime-scripts","upstreamVersion":"2.0.0","cdns":["https://testingcf.jsdelivr.net/gh/","https://cdn.jsdelivr.net/gh/","https://fastly.jsdelivr.net/gh/"],"channels":["https://3560501383.github.io/tulong-prime-scripts/channels.json","https://raw.githubusercontent.com/3560501383/tulong-prime-scripts/main/channels.json","https://cdn.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json","https://fastly.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json"],"wait":4000,"headWait":15000};
 /* 龙族Prime 世界书：远程分片安装与逐字段三方无损合并引擎（2.0.0 · ADR-0010）
  * 2.0.0 核心强化：
  *   1. resolveDragonBook / resolveDragonBookVerified 严格凭龙族版本戳或特征条目确认目标书，

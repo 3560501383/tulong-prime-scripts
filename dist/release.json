@@ -3,7 +3,7 @@
   "repo": "3560501383/tulong-prime-scripts",
   "branch": "main",
   "major": 2,
-  "version": "2.10.0",
+  "version": "2.11.0",
   "cdns": [
     "https://testingcf.jsdelivr.net/gh/",
     "https://cdn.jsdelivr.net/gh/",
@@ -43,9 +43,9 @@
         "排除渲染结束标签": "",
         "显示核心审查": false
       },
-      "stubH53": "1aa8c6b31f9376",
-      "contentH53": "0765123e26ed30",
-      "bytes": 586583
+      "stubH53": "191aa77447719b",
+      "contentH53": "1069ab65ddb148",
+      "bytes": 592699
     },
     {
       "name": "龙族ZOD",
@@ -60,9 +60,9 @@
         "buttons": []
       },
       "data": {},
-      "stubH53": "1ca6c39f6f9994",
-      "contentH53": "022f797c9cdfaa",
-      "bytes": 737196
+      "stubH53": "0f4bdc9c1963ea",
+      "contentH53": "19f57434902f7a",
+      "bytes": 737648
     },
     {
       "name": "龙族剧情窗口",
@@ -86,9 +86,9 @@
         "剧情窗口后几幕": 1,
         "窗口移动时提示": false
       },
-      "stubH53": "18c4c25ff2c9d8",
-      "contentH53": "18fbac952ac8a9",
-      "bytes": 372406
+      "stubH53": "09ff26406cc8f7",
+      "contentH53": "023171eb28289f",
+      "bytes": 373440
     },
     {
       "name": "龙族开局",
@@ -116,9 +116,9 @@
         ]
       },
       "data": {},
-      "stubH53": "1f887c5af1f836",
-      "contentH53": "1a33b5d44b47b5",
-      "bytes": 1768899
+      "stubH53": "1e663d7e7164d2",
+      "contentH53": "19d5a36baac14b",
+      "bytes": 2007279
     },
     {
       "name": "龙族创意工坊",
@@ -138,7 +138,7 @@
         ]
       },
       "data": {},
-      "stubH53": "1e7b9c5b53897b",
+      "stubH53": "1ff8228088e8ed",
       "contentH53": "13640cbde840ce",
       "bytes": 242347
     },
@@ -155,9 +155,9 @@
         "buttons": []
       },
       "data": {},
-      "stubH53": "068b660a85f880",
-      "contentH53": "175b19fb631880",
-      "bytes": 1141557
+      "stubH53": "17acb43507bf68",
+      "contentH53": "0a897a53400445",
+      "bytes": 1141950
     },
     {
       "name": "龙族天机",
@@ -177,9 +177,9 @@
         ]
       },
       "data": {},
-      "stubH53": "0da89b31d528b2",
-      "contentH53": "1bfa031020e703",
-      "bytes": 591651
+      "stubH53": "1ba48b9171f50b",
+      "contentH53": "1a7ce2c50e786c",
+      "bytes": 592044
     },
     {
       "name": "龙族核心·前尘回响",
@@ -194,7 +194,7 @@
         "buttons": []
       },
       "data": {},
-      "stubH53": "0a6cb8069f02ba",
+      "stubH53": "0623a87a2f6384",
       "contentH53": "16660e4ac9718e",
       "bytes": 37785
     },
@@ -211,7 +211,7 @@
         "buttons": []
       },
       "data": {},
-      "stubH53": "083df2d7ecd053",
+      "stubH53": "126250062364a8",
       "contentH53": "1b7885e5dfb62e",
       "bytes": 31467
     }
@@ -271,11 +271,11 @@
   ],
   "book": {
     "名": "屠龙Prime",
-    "书版本": "a83202753e08",
-    "标签": "2.10.0",
-    "条数": 553,
-    "字节": 11188356,
-    "manifestH53": "0591568a01e493"
+    "书版本": "ab31fb2f16f7",
+    "标签": "2.11.0",
+    "条数": 550,
+    "字节": 11491012,
+    "manifestH53": "06d661267f627f"
   },
   "openingMedia": {
     "ready": true,

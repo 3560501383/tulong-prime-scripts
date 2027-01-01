@@ -1,4 +1,4 @@
-// 龙族远程正文 story-window.js 2.10.0
+// 龙族远程正文 story-window.js 2.11.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 /* 龙族剧情窗口 2.0.0（自动生成，请勿直接手改成品） */
 /* 龙族Prime 2.0.0 · 全局共用契约词典与轻量运行时基元（单源真值）
@@ -182,9 +182,30 @@
 
   // 6. 双重真身防剧透权威配置（绝不受 设置.沉浸遮罩 开关影响！）
   const DUAL_ACTORS = Object.freeze({
-    叶列娜: Object.freeze({ surfaceName: '金发女孩', surfaceSpecies: '混血种', surfaceRating: '未知', secretTokens: Object.freeze(['末代公主', '莉莉丝', '尤弥尔', '罗曼诺夫·叶列娜']) }),
-    林弦: Object.freeze({ surfaceName: '林弦', surfaceSpecies: '人类', surfaceRating: '未知', secretTokens: Object.freeze(['半融合', '摄取纯化']) }),
-    皇帝: Object.freeze({ surfaceName: '神秘执棋者', surfaceSpecies: '未知', surfaceRating: '未知', secretTokens: Object.freeze(['皇帝', '四条锁链']) }),
+    叶列娜: Object.freeze({
+      id: '叶列娜',
+      surface: '金发女孩',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['金发女孩', '叶列娜']),
+      trueNames: Object.freeze(['末代公主', '莉莉丝', '尤弥尔', '罗曼诺夫·叶列娜']),
+      protectedPlaces: Object.freeze([]),
+    }),
+    林弦: Object.freeze({
+      id: '林弦',
+      surface: '林弦',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['林弦']),
+      trueNames: Object.freeze(['半融合', '摄取纯化', '林弦半融合']),
+      protectedPlaces: Object.freeze([]),
+    }),
+    皇帝: Object.freeze({
+      id: '皇帝',
+      surface: '神秘执棋者',
+      surfaceByVol: Object.freeze({}),
+      surfaceAliases: Object.freeze(['神秘执棋者', '幕后执棋者']),
+      trueNames: Object.freeze(['皇帝', '四条锁链']),
+      protectedPlaces: Object.freeze([]),
+    }),
     诺顿: Object.freeze({
       id: '诺顿',
       surface: '老唐',
@@ -719,24 +740,8 @@
   'use strict';
 
   const VOLUMES = Object.freeze(["0","1","2","3","4","5","6","7","8","9","10","11","12"]);
-  const VOL_TITLE = Object.freeze({
-    '0': '龙族前史',
-    '1': '火之晨曦',
-    '2': '悼亡者之瞳',
-    '3': '黑月之潮',
-    '4A': '奥丁之渊',
-    '5A': '悼亡者归来',
-    '4B': '世界的重启',
-  });
-  const INDEX_ENTRY = Object.freeze({
-    '0': '第0卷 剧情篇章',
-    '1': '第1卷 剧情篇章',
-    '2': '第2卷 剧情篇章',
-    '3': '第3卷 剧情篇章',
-    '4A': '第4A卷 剧情篇章',
-    '5A': '第5A卷 剧情篇章',
-    '4B': '第4B卷 剧情篇章',
-  });
+  const VOL_TITLE = Object.freeze({"0":"前传旧史（哀悼之翼 · 冰海王座）","1":"卡塞尔之门","2":"东行磨刀","3":"雨落狂流与流金之夜","4":"卡梅尔小镇与永固化风暴","5":"弃族之瞳与明珠塔","6":"青铜城、入侵夜与白帝城","7":"芝加哥风云与校长弹劾","8":"北京地铁尼伯龙根与螺旋的血恨","9":"马尔代夫与亚特兰提斯试验岛","10":"日本时局、暗杀风暴与台场战役","11":"岩流、海洋之王与东京事变","12":"东京围城、高天原净土与王从天降"});
+  const INDEX_ENTRY = Object.freeze({"0":"哀悼之翼·时间线总表","1":"卷1 卡塞尔之门·时间线总表","2":"卷2 东行磨刀·时间线总表","3":"卷3 雨落狂流与流金之夜·时间线总表","4":"卷4 卡梅尔小镇与永固化风暴·时间线总表","5":"卷5 弃族之瞳与明珠塔·时间线总表","6":"卷6 青铜城、入侵夜与白帝城·时间线总表","7":"卷7 芝加哥风云与校长弹劾·时间线总表","8":"卷8 北京地铁尼伯龙根与螺旋的血恨·时间线总表","9":"卷9 马尔代夫与亚特兰提斯试验岛·时间线总表","10":"卷10 日本时局、暗杀风暴与台场战役·时间线总表","11":"卷11 岩流、海洋之王与东京事变·时间线总表","12":"卷12 东京围城、高天原净土与王从天降·时间线总表"});
   const WINDOW_MAX = 4;
   const DEFAULT_WINDOW_N = 1;
   const MYTH_DATE_KEY = -9999999999;
@@ -903,18 +908,8 @@
 
   // 卷三双正典分支防火墙：在卷 3 且正典分支仍为“共享”时，严禁跨卷预开 4A 或 4B！
   function nextVolOf(vol, branchName) {
-    const v = String(vol || '');
-    const b = normBranch(v, branchName);
-    if (v === '0') return '1';
-    if (v === '1') return '2';
-    if (v === '2') return '3';
-    if (v === '3') {
-      if (b === '旧版线') return '4A';
-      if (b === '重启线') return '4B';
-      return null;
-    }
-    if (v === '4A') return '5A';
-    return null;
+    const idx = VOLUMES.indexOf(String(vol || ''));
+    return idx >= 0 && idx + 1 < VOLUMES.length ? VOLUMES[idx + 1] : null;
   }
 
   function bookOf(index, vol) {
@@ -985,7 +980,7 @@
     }
 
     // 3. 按事件卡号反查所属幕（如 '1-0001-01'）
-    if (/^(?:0|1|2|3|4A|4B|5A)-\d{4}-\d{2}$/u.test(q)) {
+    if (/^(?:0|[1-9]|1[0-2]|4A|4B|5A)-\d{4}-\d{2}$/u.test(q)) {
       for (const a of pool) {
         if (Array.isArray(a.事) && a.事.some((ev) => ev[0] === q)) return a;
       }

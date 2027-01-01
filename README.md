@@ -13,7 +13,7 @@
 - `channels.json`：热更新版本通道指针
 - `dist/*.js`：9 大酒馆助手远程脚本正文（`h53` 完整性校验）
 - `dist/release.json`：整卡热更新总清单
-- `dist/book/`：553 条分片世界书与 `manifest.json`
+- `dist/book/`：550 条分片世界书与 `manifest.json`
 - `发布记录.json`：版本发布 SHA-256 校验记录
 
 ## 安全与隐私约定

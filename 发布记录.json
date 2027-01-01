@@ -1,17 +1,17 @@
 {
-  "2.0.1": {
+  "2.0.2": {
     "upstream": "https://github.com/1798547983tt/longzu-prime-scripts@2.0.0",
     "files": {
-      "floor.js": "3a22b5947c868cedd1338c21ce1fd0029dcbe3648eb9fd46521deaa6b303840b",
-      "zod.js": "e9a70b61f967e1e28948111a0a6bffc749bd8ad6476f853eaa30029b9e9300f4",
-      "story-window.js": "1faf80eb729ea6ba65045e26731a1935d1c9228233628e3b5cbbafc5ac83940d",
-      "opening.js": "ae50134a2bb066c412a91419eb26c471b7d38198e32a2b5084d77f3d3244bf6e",
-      "workshop.js": "d80eda323be42741b5f52a5862859982046836d5ddb8dd5c2e515e707774a877",
-      "status-bar.js": "82224d45d7ed52310a277d3f743c3b601d003bc90ac6f865eae0ca9c37ad07b1",
-      "tianji.js": "df0bac2c2a7589ddef8e959c95048bba299c858c314495f93a3759afef6606e5",
-      "core-qianchenhuixiang.js": "a54444e896731676e9453e820bf9d865f6d30fa4c975a6f7c698dc65d1f5f4dd",
-      "gf-moguijiaoyiting.js": "bc9de0dd02c6d56b1002798e03fa19f50e226b81eea5c7f955c9f234f443a8a1",
-      "release.json": "400068244f9255c67416c06e7366c532598ca9c072a875ca6d4279c15a55b39a"
+      "floor.js": "765a4c92fc6c68058ba052fce83c39a56df1a18ee1be7e33ccde8cf12ca78adb",
+      "zod.js": "2e9beacf32955e9335910fef2b8cebd71d8cab30b32781496dc92012eeaacaff",
+      "story-window.js": "ce406a12b2d7501d3cbdd14822e7e8a1056fa9f2caf3f0e22ae005325240fa34",
+      "opening.js": "300f8bfa33179447408a1e98b5b2be46fc432a5b3ee119b1c2f30d0228973314",
+      "workshop.js": "960f11afb448a58640874e805948bb6f77dd136b8ebdae9ccde59ce8a081c4ce",
+      "status-bar.js": "ad1ee98ba375ccd1452cd15372a42fa9f5f9a749b806b000ac74e043281c1309",
+      "tianji.js": "fccb37c965713447de6e082f876f873f49d0209ced7ce20337be0b21d201642d",
+      "core-qianchenhuixiang.js": "8749e6917097a732ce213122f1515303b5fa00cdcf8f1bf7afda59411008dac1",
+      "gf-moguijiaoyiting.js": "6f3e612bb09dcc3e408a92aebd715cee00be51d06f493455db573154060fbfe8",
+      "release.json": "cf74f25f2f43ca28ce06900a4f6ea8091c2f2217b867620d5fe56651d2e47c36"
     },
     "scripts": {
       "floor.js": "屠龙楼层",
@@ -25,13 +25,13 @@
       "gf-moguijiaoyiting.js": "屠龙金手指·魔鬼交易厅"
     },
     "book": {
-      "书版本": "0c0692e0f02c",
-      "标签": "2.0.1",
+      "书版本": "242fa7f13771",
+      "标签": "2.0.2",
       "条数": 551,
       "字节": 5432786,
       "files": {
-        "manifest.json": "e35c04a03c22325bdd78687f58f6e3bd307725dc33eca42567b4178394565ab7",
-        "part-01.json": "ef5bfe0ed1c792c7ef32340f423fecf3b0c8084722c29fb5a28ed21fe721a484",
+        "manifest.json": "38ed62320f751788470c1e42e430408c366edae6a81a14481a592bb82ecb2cb4",
+        "part-01.json": "7178bf4f004f18eada0a09a36f66c7ba73385f71fcc6a1a062e556cbf25f3537",
         "part-02.json": "374e215ccd04f7afc859cf5d753ba2de778c0ae3795022580b00c225924e4456"
       }
     }

@@ -1,4 +1,4 @@
-// 龙族远程正文 zod.js 2.0.1
+// 龙族远程正文 zod.js 2.0.2
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 import { registerMvuSchema } from 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/util/mvu_zod.js';
 // 龙族ZOD 2.0.0 · 由 变量系统/源码/构建.cjs 自动生成
@@ -3335,7 +3335,10 @@ function advance(s, old, ctx) {
       byId[id].i > byId[g.游标]?.i &&
       byId[id].幕ID !== byId[g.游标]?.幕ID &&
       byId[id].幕ID !== g.手动锁幕 &&
-      !own(old.原作指导.事件, id)
+      !own(old.原作指导.事件, id) &&
+      g.事件[id] !== '已改写' &&
+      g.事件[id] !== '无法发生' &&
+      !(Number.isFinite(day(t.日期)) && Number.isFinite(day(byId[id].日期)) && day(t.日期) >= day(byId[id].日期))
     ) {
       delete g.事件[id];
       s.结算.警告.push('跨幕事件暂缓 ' + id);
@@ -3390,17 +3393,29 @@ function advance(s, old, ctx) {
       if (result === '已发生') delete g.事件[e.卡号];
       continue;
     }
+    const curDayNum = day(t.日期);
+    const endDayNum = day(e.结束日 || e.日期);
+    const sameFlow =
+      e.轮回段 === start.轮回段 ||
+      e.轮回段 === t.轮回段 ||
+      (t.轮回段 === '常规主线' && e.轮回段 === '分支前史');
     const overdueByDate =
-      (g.跳时 || (Number.isFinite(day(prev.日期)) && day(e.结束日) >= day(prev.日期))) &&
-      Number.isFinite(day(e.结束日)) &&
-      Number.isFinite(day(t.日期)) &&
-      day(e.结束日) < day(t.日期) &&
-      e.卷 === start.卷 &&
-      e.轮回段 === start.轮回段;
+      Number.isFinite(endDayNum) &&
+      Number.isFinite(curDayNum) &&
+      curDayNum > endDayNum &&
+      sameFlow;
+    if (overdueByDate && i >= target) {
+      if (watched.has(e.卡号)) {
+        g.事件[e.卡号] = '已改写';
+        s.结算.记录.push(`原著事件过期改写：${e.卡号}（${e.标题}）因蝴蝶效应自动标为已改写`);
+      } else {
+        autoElapsed.push(e.卡号);
+      }
+      continue;
+    }
     const explicitlyHeld = result === '未发生' && !g.跳时 && i >= target;
-    const skipped = i < target || overdueByDate;
+    const skipped = i < target;
     if (!skipped || watched.has(e.卡号) || g.关键抉择.includes(e.卡号) || explicitlyHeld) break;
-    if (overdueByDate && i >= target && !g.跳时) autoElapsed.push(e.卡号);
   }
   if (autoElapsed.length) {
     s.结算.记录.push(
@@ -5541,7 +5556,26 @@ function seal(s, old, ctx) {
     s.主角.原作构筑基准 = old.主角.原作构筑基准;
     if (old.主角.原作ID) s.主角.原作ID = old.主角.原作ID;
     for (const k of ['叙事核心', '金手指']) if (old[k].名称 && old[k].名称 !== s[k].名称) s[k] = copy(old[k]);
-    for (const [k, a] of entries(old.永久改写)) s.永久改写[k] = copy(a);
+    const _v4MergeText = (a, b) => {
+      const sa = typeof a === 'string' ? a.trim() : '';
+      const sb = typeof b === 'string' ? b.trim() : '';
+      if (!sb) return sa;
+      if (!sa || sa === sb) return sb;
+      return sb;
+    };
+    const _v4MergeEff = (prevEff, nextEff) => ({
+      ...copy(prevEff),
+      起因: (typeof prevEff.起因 === 'string' && prevEff.起因.trim()) || (typeof nextEff.起因 === 'string' ? nextEff.起因.trim() : ''),
+      影响卡号: unique([...(prevEff.影响卡号 || []), ...(nextEff.影响卡号 || [])]),
+      说明: _v4MergeText(prevEff.说明, nextEff.说明),
+      结果: _v4MergeText(prevEff.结果, nextEff.结果),
+      收束: true,
+      人物: unique([...(prevEff.人物 || []), ...(nextEff.人物 || [])]),
+    });
+    for (const [k, a] of entries(old.永久改写)) {
+      s.永久改写[k] = own(s.永久改写, k) ? _v4MergeEff(a, s.永久改写[k]) : copy(a);
+      s.永久改写[k].收束 = true;
+    }
     for (const [k, a] of entries(s.人物)) if (!old.人物[k] && !old.人物归档[k]) a.原作构筑基准 = 0;
     for (const [k, a] of entries({ ...old.人物归档, ...old.人物 })) {
       const b = s.人物[k] || s.人物归档[k];
@@ -5570,6 +5604,28 @@ function seal(s, old, ctx) {
     }
 }
 function consolidateButterflies(s, old) {
+  // [v4] 同起因 + 同影响卡号的活跃蝴蝶效应自动去重合并
+  {
+    const seenSig = new Map();
+    for (const [bk, bv] of entries(s.蝴蝶效应)) {
+      if (!obj(bv) || bv.收束) continue;
+      const sig = clean(bv.起因 || '') + '||' + unique(bv.影响卡号 || []).sort().join(',');
+      if (!clean(bv.起因 || '')) continue;
+      if (seenSig.has(sig)) {
+        const keepKey = seenSig.get(sig);
+        const keep = s.蝴蝶效应[keepKey];
+        if (keep) {
+          keep.影响卡号 = unique([...(keep.影响卡号 || []), ...(bv.影响卡号 || [])]);
+          keep.人物 = unique([...(keep.人物 || []), ...(bv.人物 || [])]);
+          if (bv.说明 && bv.说明 !== keep.说明) keep.说明 = keep.说明 ? keep.说明 + '；' + bv.说明 : bv.说明;
+          if (bv.结果 && bv.结果 !== keep.结果) keep.结果 = keep.结果 ? keep.结果 + '；' + bv.结果 : bv.结果;
+        }
+        delete s.蝴蝶效应[bk];
+      } else {
+        seenSig.set(sig, bk);
+      }
+    }
+  }
   const g = s.原作指导;
   const cursorIdx = byId[g.游标]?.i ?? (g.已完结 ? Infinity : 0);
   const isCardSettled = (cid) =>
@@ -5975,6 +6031,21 @@ function projection(s, audience = '角色') {
       trueNames: ['亚历山大·布宁本体', '年轻的亚历山大·布宁'],
       places: [],
     },
+    叶列娜: {
+      surface: '金发女孩',
+      trueNames: ['末代公主', '莉莉丝', '尤弥尔', '罗曼诺夫·叶列娜'],
+      places: [],
+    },
+    林弦: {
+      surface: '林弦',
+      trueNames: ['半融合', '摄取纯化'],
+      places: [],
+    },
+    皇帝: {
+      surface: '神秘执棋者',
+      trueNames: ['皇帝', '四条锁链'],
+      places: [],
+    },
   };
 
   const peoplePool = isObj(s?.人物) ? s.人物 : {};
@@ -6075,13 +6146,14 @@ function projection(s, audience = '角色') {
     if (!isObj(rel)) return {};
     const outRel = { ...rel };
     if (Array.isArray(rel.记忆) && rel.记忆.length > 10) {
-      const keepTail = 8;
-      const head = rel.记忆
-        .slice(0, rel.记忆.length - keepTail)
-        .map((x) => String(x || '').replace(/^早期共同记忆[：:]\s*/u, '').trim())
-        .filter(Boolean);
-      const merged = '早期共同记忆：' + head.join('；');
-      outRel.记忆 = [merged.length > 240 ? merged.slice(0, 239) + '…' : merged, ...rel.记忆.slice(-keepTail)];
+      const rawMem = rel.记忆.map((x) => String(x || '').replace(/[\u200B-\u200F\uFEFF]/g, '').trim()).filter(Boolean);
+      const summaryRe = /^\s*【(?:阶段总结|记忆总览|总结)】/;
+      const recentStart = Math.max(0, rawMem.length - 8);
+      const kept = rawMem.filter((m, idx) => idx >= recentStart || summaryRe.test(m));
+      const folded = rawMem.length - kept.length;
+      outRel.记忆 = folded > 0
+        ? [...kept, `[共 ${rawMem.length} 条记忆，已折叠较早 ${folded} 条，请用 replace 合并为【阶段总结】]`]
+        : kept;
     }
     if (Array.isArray(outRel.记忆)) outRel.记忆 = outRel.记忆.map(maskText);
     return outRel;
@@ -6324,24 +6396,56 @@ function projection(s, audience = '角色') {
   for (const k of ['气运', '组织']) {
     if (nonEmptyObj(s[k])) out[k] = s[k];
   }
-  for (const k of ['蝴蝶效应', '永久改写']) {
-    if (!nonEmptyObj(s[k])) continue;
-    out[k] = Object.fromEntries(
-      Object.entries(s[k]).map(([id, ef]) => [
-        id,
-        isObj(ef)
-          ? {
-              ...ef,
-              名称: maskText(ef.名称),
-              起因: maskText(ef.起因),
-              原作走向: maskText(ef.原作走向),
-              说明: maskText(ef.说明),
-              结果: maskText(ef.结果),
-              人物: Array.isArray(ef.人物) ? ef.人物.map(displayName) : [],
-            }
-          : ef,
-      ]),
-    );
+  {
+    const bfEntries = Object.entries(s.蝴蝶效应 || {}).filter(([, ef]) => isObj(ef) && !ef.收束);
+    if (bfEntries.length) {
+      const shownBf = bfEntries.length > 12 ? bfEntries.slice(-12) : bfEntries;
+      out.蝴蝶效应 = Object.fromEntries(
+        shownBf.map(([id, ef]) => [
+          id,
+          {
+            ...ef,
+            名称: maskText(ef.名称),
+            起因: maskText(ef.起因),
+            原作走向: maskText(ef.原作走向),
+            说明: maskText(ef.说明),
+            结果: maskText(ef.结果),
+            人物: Array.isArray(ef.人物) ? ef.人物.map(displayName) : [],
+          },
+        ]),
+      );
+      if (bfEntries.length > 12) {
+        const omitted = bfEntries.length - 12;
+        out.蝴蝶效应省略提示 = {
+          已省略早期项数: omitted,
+          总活跃数: bfEntries.length,
+          建议: `当前活跃蝴蝶效应共 ${bfEntries.length} 条，仅投影最近 12 条（已省略早期 ${omitted} 条），请及时收束已定局因果或用 replace 合并同类条目`,
+        };
+      }
+    }
+    const permEntries = Object.entries(s.永久改写 || {}).filter(([, ef]) => isObj(ef));
+    if (permEntries.length) {
+      out.永久改写 = Object.fromEntries(
+        permEntries.map(([id, ef]) => [
+          id,
+          permEntries.length > 8
+            ? {
+                起因: maskText(ef.起因),
+                结果: maskText(ef.结果),
+                影响卡号: Array.isArray(ef.影响卡号) ? ef.影响卡号 : [],
+              }
+            : {
+                ...ef,
+                名称: maskText(ef.名称),
+                起因: maskText(ef.起因),
+                原作走向: maskText(ef.原作走向),
+                说明: maskText(ef.说明),
+                结果: maskText(ef.结果),
+                人物: Array.isArray(ef.人物) ? ef.人物.map(displayName) : [],
+              },
+        ]),
+      );
+    }
   }
 
   if (s.轮回?.尝试 && s.轮回?.快照?.时空)

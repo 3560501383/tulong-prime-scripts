@@ -1,17 +1,17 @@
 {
-  "2.11.0": {
+  "2.12.0": {
     "upstream": "https://github.com/1798547983tt/longzu-prime-scripts@2.0.0",
     "files": {
-      "floor.js": "c9478196aaf2768173040f9fdd4927ec808d2ebc6d289a23717775f1cded0bc1",
-      "zod.js": "55653b8441ec3e8df463f6ba62a0d17800a1b7bf602774bfc96c1402a1a18aea",
-      "story-window.js": "4398fe646f94b2b4c90d53f76bea69e0d832766c16192f73cb09df52d20e0ff6",
-      "opening.js": "465db8759f375cb183605fbb9cbc4e36584d634ebb303b2cd3125ac10fe645f2",
-      "workshop.js": "e2647c994bdad2de2b703b7b7055116fcf4353167a50564033af64fea7a8129a",
-      "status-bar.js": "93ccb2d9e70a9da18140ce3c3f8e230d0325b9fe82e138b8cb7436f538d695b3",
-      "tianji.js": "ce513cd9a14984133003adf59f44fe2c520d57f8e0dafe0bc58c7898e6491efc",
-      "core-qianchenhuixiang.js": "8002cc52f1773e0d701276ff8ee4aca114c33ad608fbeafc4910a999a27f1067",
-      "gf-moguijiaoyiting.js": "d68587f3b8b6751b1079e2b686039abbbace6ced2833a43d460090cc920e7b26",
-      "release.json": "ae54e20ba7a4d157fc94b4529892b0fffff060979cfae70e2c2559b973ee5c16"
+      "floor.js": "b39025d5096a357c09b74426484ccc5205b2d30de535934c2d545cd95a2ac28a",
+      "zod.js": "4a202c4dbee4fb7ad05acaf1edf8b072d75bd82403c8a83cd46ed05b30ef3ba0",
+      "story-window.js": "6bceaeebc153f93865e0e3daaf5a92a4ca7cea22a2f224d137a6682315cdfc9a",
+      "opening.js": "7947e3b9e07f629ea8a98f848123ef875d1ca052984c4b1f307399bea7333724",
+      "workshop.js": "b07a9e3240d8e2667cf46dee08856e4552052a3f8687db2706b770257f1ea88d",
+      "status-bar.js": "e844a5635644feae85398b9b344fb05e4a566cf47d76e2971572a407cafbaba8",
+      "tianji.js": "df18eff33ee3071c64b53146de3098b497e36a9d9ebf293e51493989eacc0bd3",
+      "core-qianchenhuixiang.js": "41bd3df814b11df873e529ae55eca4421130eb26157df2212ff1267c5a339885",
+      "gf-moguijiaoyiting.js": "939f7fd67265afca7a3172991567fa6ecebaf656d32b2986e88eba1e252fe7c7",
+      "release.json": "5bf7deeb363857fc02b11c9a6880cd5cbded7831d6245a4f48be7d835033ef95"
     },
     "scripts": {
       "floor.js": "龙族楼层",
@@ -25,17 +25,17 @@
       "gf-moguijiaoyiting.js": "龙族金手指·魔鬼交易厅"
     },
     "book": {
-      "书版本": "ab31fb2f16f7",
-      "标签": "2.11.0",
+      "书版本": "f9423e0c32ac",
+      "标签": "2.12.0",
       "条数": 550,
-      "字节": 11491012,
+      "字节": 11934142,
       "files": {
-        "manifest.json": "1104807b4e138893cabe0189eb08537b17192b4f3b9cb2c13c76a871fb6764b6",
-        "part-01.json": "1375e69863b8406be347da8c9ff237fbe4e3d209e228750620db7868bccb7aa5",
+        "manifest.json": "accd426ede1427fd44332ca1d3cb4416138a161c67a8999b6c19c8c0bc8a3912",
+        "part-01.json": "e2e8f30aafb333374744531dfdf8d6acd7e9083f4fe9155882f31e1b3c046fd5",
         "part-02.json": "2971a12f870c8750ca58c36641af25693767f98861675b03a120403bda8e13b3",
         "part-03.json": "0c705619b488bfd04f9ff7d19b3069f1b2646c02fd833be5d86bd6b269b4c52b",
-        "part-04.json": "0554ccc05043a0b0264540190bc064e3dcd84e0e4c09f8981be9a06ee72ab15e",
-        "part-05.json": "8af2c3eee0b379a2626688b74a63f9cfe763659848ea5a04b3b4ff9295f86abb"
+        "part-04.json": "305ff6c41522640a3c96a18a13b50d3fbd5a11a90251d95bade289ec1b4585db",
+        "part-05.json": "54529aa1b310b1448ace58b7e9af87b52c9853c01a5d18f30302b6060265a9ab"
       }
     }
   }

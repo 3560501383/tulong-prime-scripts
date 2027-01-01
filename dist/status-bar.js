@@ -1,4 +1,4 @@
-// 龙族远程正文 status-bar.js 2.4.0
+// 龙族远程正文 status-bar.js 2.5.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 // 龙族状态栏 2.0.0 · 由 变量系统/源码/构建状态栏.cjs 自动生成，外观单源取自 样稿/状态栏样稿.html。
 /* 龙族Prime 2.0.0 · 全局共用契约词典与轻量运行时基元（单源真值）
@@ -1322,7 +1322,7 @@
   };
 });
 
-const LZ_REMOTE_CFG = {"repo":"3560501383/tulong-prime-scripts","mediaRepo":"1798547983tt/longzu-prime-scripts","branch":"main","version":"2.4.0","major":2,"upstream":"https://github.com/1798547983tt/longzu-prime-scripts","upstreamVersion":"2.0.0","cdns":["https://testingcf.jsdelivr.net/gh/","https://cdn.jsdelivr.net/gh/","https://fastly.jsdelivr.net/gh/"],"channels":["https://testingcf.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json","https://cdn.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json","https://fastly.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json","https://raw.githubusercontent.com/3560501383/tulong-prime-scripts/main/channels.json"],"wait":4000,"headWait":15000};
+const LZ_REMOTE_CFG = {"repo":"3560501383/tulong-prime-scripts","mediaRepo":"1798547983tt/longzu-prime-scripts","branch":"main","version":"2.5.0","major":2,"upstream":"https://github.com/1798547983tt/longzu-prime-scripts","upstreamVersion":"2.0.0","cdns":["https://testingcf.jsdelivr.net/gh/","https://cdn.jsdelivr.net/gh/","https://fastly.jsdelivr.net/gh/"],"channels":["https://testingcf.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json","https://cdn.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json","https://fastly.jsdelivr.net/gh/3560501383/tulong-prime-scripts@main/channels.json","https://raw.githubusercontent.com/3560501383/tulong-prime-scripts/main/channels.json"],"wait":4000,"headWait":15000};
 /* 龙族Prime 世界书：远程分片安装与逐字段三方无损合并引擎（2.0.0 · ADR-0010）
  * 2.0.0 核心强化：
  *   1. resolveDragonBook / resolveDragonBookVerified 严格凭龙族版本戳或特征条目确认目标书，

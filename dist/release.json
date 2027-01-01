@@ -3,7 +3,7 @@
   "repo": "3560501383/tulong-prime-scripts",
   "branch": "main",
   "major": 2,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "cdns": [
     "https://testingcf.jsdelivr.net/gh/",
     "https://cdn.jsdelivr.net/gh/",
@@ -24,63 +24,63 @@
       "name": "屠龙楼层",
       "file": "floor.js",
       "enabled": true,
-      "h53": "1ce5b414f4d5d8",
+      "h53": "0e3f228b2f95ec",
       "bytes": 586582
     },
     {
       "name": "屠龙ZOD",
       "file": "zod.js",
       "enabled": true,
-      "h53": "114029c87d5cbd",
+      "h53": "0ab0899b485da0",
       "bytes": 737189
     },
     {
       "name": "屠龙剧情窗口",
       "file": "story-window.js",
       "enabled": true,
-      "h53": "14fbd2ecf358b5",
+      "h53": "0969bc767b70cb",
       "bytes": 372399
     },
     {
       "name": "屠龙开局",
       "file": "opening.js",
       "enabled": true,
-      "h53": "1f6b6948f638e6",
+      "h53": "1f525ebaebf004",
       "bytes": 1768912
     },
     {
       "name": "屠龙创意工坊",
       "file": "workshop.js",
       "enabled": true,
-      "h53": "0f08656a45d68a",
+      "h53": "0466ec8a4be57d",
       "bytes": 242346
     },
     {
       "name": "屠龙状态栏",
       "file": "status-bar.js",
       "enabled": true,
-      "h53": "17b36e120ba113",
+      "h53": "08035c88b288ff",
       "bytes": 1141570
     },
     {
       "name": "屠龙天机",
       "file": "tianji.js",
       "enabled": true,
-      "h53": "1a397d7ecca6dd",
+      "h53": "194e105df9f571",
       "bytes": 591644
     },
     {
       "name": "屠龙核心·前尘回响",
       "file": "core-qianchenhuixiang.js",
       "enabled": true,
-      "h53": "016b5ac7c99b44",
+      "h53": "08cd4ca65a9c55",
       "bytes": 37784
     },
     {
       "name": "屠龙金手指·魔鬼交易厅",
       "file": "gf-moguijiaoyiting.js",
       "enabled": true,
-      "h53": "02035de64e8a80",
+      "h53": "04b32fffdcf075",
       "bytes": 31466
     }
   ],
@@ -139,11 +139,11 @@
   ],
   "book": {
     "名": "屠龙Prime",
-    "书版本": "63968b038e8d",
-    "标签": "2.4.0",
+    "书版本": "20a791119d86",
+    "标签": "2.5.0",
     "条数": 553,
-    "字节": 7441974,
-    "manifestH53": "0bf65f28523ab8"
+    "字节": 7753743,
+    "manifestH53": "19c8dd03a89894"
   },
   "openingMedia": {
     "ready": true,

@@ -1,4 +1,4 @@
-// 龙族远程正文 gf-moguijiaoyiting.js 2.0.0
+// 龙族远程正文 gf-moguijiaoyiting.js 2.0.1
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 // 龙族金手指·魔鬼交易厅 2.0.0 · 由 变量系统/源码/构建扩展.cjs 自动生成（请勿手改成品）
 /* 龙族金手指 · 魔鬼交易厅（独立官方扩展模块 · ADR-0009）

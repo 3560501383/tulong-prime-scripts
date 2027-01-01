@@ -1,4 +1,4 @@
-// 龙族远程正文 tianji.js 2.5.0
+// 龙族远程正文 tianji.js 2.6.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 /* 龙族天机 2.0.0（由 样稿/天机样稿.html + 源码/天机/* 单源生成，请勿直接手改成品） */
 /* 龙族Prime 2.0.0 · 全局共用契约词典与轻量运行时基元（单源真值）

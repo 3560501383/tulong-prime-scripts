@@ -1,4 +1,4 @@
-// 龙族远程正文 zod.js 2.5.0
+// 龙族远程正文 zod.js 2.6.0
 // Upstream: https://github.com/1798547983tt/longzu-prime-scripts (2.0.0) | Adapted for 没钱上大学的我只能去屠龙了
 import { registerMvuSchema } from 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/util/mvu_zod.js';
 // 龙族ZOD 2.0.0 · 由 变量系统/源码/构建.cjs 自动生成
